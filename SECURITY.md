@@ -26,6 +26,6 @@ the minimum reproducible evidence.
 - A cure mark records that the process completed. On hardware without verified
   boot it does not prove that the device has remained tamper-free forever.
 
-The `v0.1.0` desktop packages are unsigned engineering previews. Do not treat
+The prerelease desktop packages are unsigned engineering previews. Do not treat
 operating-system trust warnings as proof of package authenticity; verify the
 published SHA-256 checksums before use.

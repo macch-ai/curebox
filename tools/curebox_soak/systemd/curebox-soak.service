@@ -1,0 +1,18 @@
+[Unit]
+Description=Generic Linux CureBox soak station
+After=network.target
+Before=shutdown.target
+
+[Service]
+Type=simple
+ExecStart=/usr/local/bin/curebox-soak start --config /etc/curebox-soak/config.json
+Restart=no
+TimeoutStopSec=30
+KillMode=mixed
+UMask=0027
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+RestrictRealtime=yes
+
+[Install]
+WantedBy=multi-user.target

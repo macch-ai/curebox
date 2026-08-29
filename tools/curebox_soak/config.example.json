@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "boxInterface": "CHANGE_ME",
+  "uplinkInterface": "CHANGE_ME",
+  "durationSeconds": 604800,
+  "dataDirectory": "/var/lib/curebox-soak",
+  "exposurePolicy": "controlled-internet-idle",
+  "expectedBundleIds": [
+    "dinax-hi3798mv310-family-400m-v1",
+    "dinax-hi3798mv310-exact-specimen-v13-rc8"
+  ],
+  "dnsServers": ["1.1.1.1", "1.0.0.1"],
+  "uploadCapBitsPerSecond": 2000000,
+  "thresholds": {
+    "uploadBitsPerSecond": 1000000,
+    "uploadSeconds": 10,
+    "packetsPerSecond": 1000,
+    "packetsSeconds": 5,
+    "distinctDestinationsPerMinute": 20,
+    "newFlowsPerMinute": 50,
+    "receiptFailures": 3
+  },
+  "capture": {
+    "snapLength": 256,
+    "segmentSeconds": 900,
+    "maximumBytes": 8589934592
+  },
+  "acceptance": {
+    "requireFactoryResetCheckpoint": true,
+    "minimumPostResetSeconds": 86400,
+    "maximumMonitoringGapSeconds": 300
+  },
+  "observerGroup": null,
+  "allowHostForwardingChange": false
+}

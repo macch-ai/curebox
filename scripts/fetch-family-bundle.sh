@@ -3,9 +3,9 @@ set -eu
 
 project_root=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 destination="$project_root/artifacts/dinax-family-400m/dinax-cure-family-400m-v1-signed.zip"
-url="https://github.com/macch-ai/curebox/releases/download/v0.1.0/CureBox-Dinax-family-400m-v1-signed.zip"
-expected_bytes=633649827
-expected_sha256="8fcbf52207a9c63bccde68a1a8f5e98c9db9bf38ff8c57d8ff02cbb4d86b9979"
+url="https://github.com/macch-ai/curebox/releases/download/v0.1.1/CureBox-Dinax-family-400m-v1-signed.zip"
+expected_bytes=633650220
+expected_sha256="89406e8d6d5aacd274a16e6fc66fa66842faf8503769b57e13aa3abd6109ffe3"
 temporary=$(mktemp "${TMPDIR:-/tmp}/curebox-family-bundle.XXXXXX")
 trap 'rm -f "$temporary"' EXIT INT TERM
 

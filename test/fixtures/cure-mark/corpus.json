@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "cases": [
+    {
+      "name": "exact RC8 receipt",
+      "source": "artifacts/rc8/cure-mark.json",
+      "mutation": "none",
+      "valid": true
+    },
+    {
+      "name": "400M family receipt",
+      "source": "artifacts/dinax-family-400m/cure-mark.json",
+      "mutation": "none",
+      "valid": true
+    },
+    {
+      "name": "signature byte changed",
+      "source": "artifacts/rc8/cure-mark.json",
+      "mutation": "flip-signature",
+      "valid": false
+    },
+    {
+      "name": "unexpected envelope field",
+      "source": "artifacts/rc8/cure-mark.json",
+      "mutation": "extra-envelope-key",
+      "valid": false
+    },
+    {
+      "name": "unexpected payload field",
+      "source": "artifacts/rc8/cure-mark.json",
+      "mutation": "extra-payload-key",
+      "valid": false
+    }
+  ]
+}

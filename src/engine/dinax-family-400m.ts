@@ -2,9 +2,11 @@ import type { ScanResult } from '../shared/contracts';
 
 export const DINAX_400M_PROFILE_ID = 'dinax-hi3798mv310-family-400m-v1';
 export const DINAX_400M_PACKAGE_NAME = 'dinax-cure-family-400m-v1-signed.zip';
-export const DINAX_400M_PACKAGE_BYTES = 633_649_827;
-export const DINAX_400M_PACKAGE_SHA256 = '8fcbf52207a9c63bccde68a1a8f5e98c9db9bf38ff8c57d8ff02cbb4d86b9979';
+export const DINAX_400M_PACKAGE_BYTES = 633_650_220;
+export const DINAX_400M_PACKAGE_SHA256 = '89406e8d6d5aacd274a16e6fc66fa66842faf8503769b57e13aa3abd6109ffe3';
 export const DINAX_400M_SUPERSEDED_PACKAGE_SHA256S = new Set([
+  // The publisher tried only once to bind after boot, so delayed DHCP could hide the receipt.
+  '8fcbf52207a9c63bccde68a1a8f5e98c9db9bf38ff8c57d8ff02cbb4d86b9979',
   // Go 1.26.3 aborts before main on this recovery's vendor-suffixed kernel.
   '742d0ad2ffa19d65e4d5f93b9705586fe077a9c518b43eda2b433dc8876ca62b',
   // Flashed correctly, but its exact-specimen publisher rejected the family journal.
@@ -15,7 +17,7 @@ export const DINAX_400M_SUPERSEDED_PACKAGE_SHA256S = new Set([
 export const DINAX_400M_CACHE_PATH = '/cache/dinax-cure-family-400m-v1.zip';
 export const DINAX_400M_RECEIPT_ID = 'dinax-hi3798mv310-family-400m-v1-20260828';
 export const DINAX_400M_TARGET_SYSTEM_SHA256 = '8f31f0f15443af4333f839d43d89f1c67d41b0797451943b0907e96b7e187194';
-export const DINAX_400M_TARGET_VENDOR_SHA256 = 'ee552c155d8ee64216a92ccef8d186aa6ed1e4d21e4d63cc5e1d30ebbf2bee3d';
+export const DINAX_400M_TARGET_VENDOR_SHA256 = 'c366a5b04df7202f9367eacd60c19ea8aa2f7de1653ad44b64712a711d607d73';
 export const DINAX_400M_MISC_SOURCE_SHA256 = 'cd52d81e25f372e6fa4db2c0dfceb59862c1969cab17096da352b34950c973cc';
 export const DINAX_400M_LAYOUT = 'mmcblk0:1M(fastboot),512K(bootargs),512K(bootargsbak),20M(recovery),2M(deviceinfo),8M(securestore),8M(baseparam),8M(pqparam),2M(dtbo),10M(logo),10M(logobak),20M(fastplay),20M(recoverybak),60M(boot),20M(misc),20M(trustedcore),1700M(system)ro,796M(cache),400M(vendor)ro,800M(backup),50M(private),-(userdata)';
 

@@ -1,0 +1,12 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://curebox.macch.ai/schemas/soak/flow-v1.json",
+  "type": "object",
+  "required": ["schemaVersion", "timestamp", "kind"],
+  "properties": {
+    "schemaVersion": {"const": 1}, "timestamp": {"type": "string"}, "kind": {"enum": ["network", "dns"]},
+    "destination": {"type": "string"}, "protocol": {"type": "string"}, "destinationPort": {"type": ["integer", "null"]},
+    "packets": {"type": "integer", "minimum": 0}, "bytes": {"type": "integer", "minimum": 0},
+    "query": {"type": "string"}, "indicator": {"type": "boolean"}
+  }
+}

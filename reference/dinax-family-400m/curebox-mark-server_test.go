@@ -1,7 +1,9 @@
 package main
 
 import (
+	"fmt"
 	"os"
+	"syscall"
 	"testing"
 )
 
@@ -23,5 +25,14 @@ func TestAlteredReceiptFails(t *testing.T) {
 	receipt[len(receipt)-3] ^= 1
 	if err := validateReceipt(receipt); err == nil {
 		t.Fatal("altered receipt was accepted")
+	}
+}
+
+func TestListenRetriesOnlyWhileFixedAddressIsUnavailable(t *testing.T) {
+	if !listenErrorIsRetryable(fmt.Errorf("listen failed: %w", syscall.EADDRNOTAVAIL)) {
+		t.Fatal("address-not-available must be retried")
+	}
+	if listenErrorIsRetryable(syscall.EADDRINUSE) {
+		t.Fatal("address-in-use must fail closed")
 	}
 }

@@ -1,0 +1,11 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://curebox.macch.ai/schemas/soak/enrollment-v1.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "mac", "receiptSha256", "receipt", "enrolledAt"],
+  "properties": {
+    "schemaVersion": {"const": 1}, "mac": {"type": "string", "pattern": "^[0-9a-f]{2}(:[0-9a-f]{2}){5}$"},
+    "receiptSha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}, "receipt": {"type": "object"}, "enrolledAt": {"type": "string"}
+  }
+}

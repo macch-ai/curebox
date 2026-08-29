@@ -1,7 +1,7 @@
 {
   "name": "curebox-patcher",
   "productName": "Macch - CureBox",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Aplicación segura para eliminar vulnerabilidades de TV boxes",
   "main": ".vite/build/main.js",
   "private": true,
@@ -15,6 +15,8 @@
     "build:family-updater": "sh scripts/build-dinax-family-updater.sh artifacts/dinax-family-400m/update-binary",
     "build:family-mark": "sh scripts/build-dinax-family-mark-server.sh artifacts/dinax-family-400m/curebox-mark-server",
     "verify:family-bundle": "node scripts/verify-dinax-family-bundle.mjs",
+    "soak:test": "python3 -m unittest discover -s tools/curebox_soak/tests -v",
+    "soak:doctor": "python3 -m tools.curebox_soak doctor --json",
     "lint": "eslint --ext .ts,.tsx .",
     "test": "vitest run"
   },

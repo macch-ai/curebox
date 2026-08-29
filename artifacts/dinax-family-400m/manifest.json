@@ -9,18 +9,18 @@
   },
   "package": {
     "file": "dinax-cure-family-400m-v1-signed.zip",
-    "bytes": 633649827,
-    "sha256": "8fcbf52207a9c63bccde68a1a8f5e98c9db9bf38ff8c57d8ff02cbb4d86b9979",
+    "bytes": 633650220,
+    "sha256": "89406e8d6d5aacd274a16e6fc66fa66842faf8503769b57e13aa3abd6109ffe3",
     "androidWholeFileCmsSignerSha256": "A40DA80A59D170CAA950CF15C18C454D47A39B26989D8B640ECD745BA71BF5DC",
-    "updaterSha256": "714cd3090e53b27fd68cd546b5b03377158b92d7c52bce86d749bd3b9cf1ec59"
+    "updaterSha256": "bb212b58142b5630da582326190032eb8db8bd7692c59c0f81681fd0cfbb26c0"
   },
   "target": {
     "systemSha256": "8f31f0f15443af4333f839d43d89f1c67d41b0797451943b0907e96b7e187194",
-    "vendorSha256": "ee552c155d8ee64216a92ccef8d186aa6ed1e4d21e4d63cc5e1d30ebbf2bee3d",
+    "vendorSha256": "c366a5b04df7202f9367eacd60c19ea8aa2f7de1653ad44b64712a711d607d73",
     "passiveSignedReceipt": true,
     "receiptId": "dinax-hi3798mv310-family-400m-v1-20260828",
     "receiptSha256": "2b0e815385efe2434fc477a9a483aa24b7375462639aba822a238e9e524c1d19",
-    "publisherSha256": "57a0c21b6e81c8b50d5602bcbcaefd5f533e12d7b1f4030a0267820fe28e2100",
+    "publisherSha256": "c3ba2a08b00726d84960fd4cbc85764482fae3d596ee1775b1771744aea52959",
     "maintenancePolicySha256": "68abc3cad07a897a401d5f596d4dadbbde489101f80b29d164867a352853572d",
     "networkAdbAfterCure": false
   },

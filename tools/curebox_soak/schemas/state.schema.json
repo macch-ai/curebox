@@ -1,0 +1,12 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://curebox.macch.ai/schemas/soak/state-v1.json",
+  "type": "object",
+  "required": ["schemaVersion", "runId", "status", "updatedAt", "elapsedSeconds"],
+  "properties": {
+    "schemaVersion": {"const": 1}, "runId": {"type": "string"},
+    "status": {"enum": ["STARTING", "RUNNING", "QUARANTINED", "RECOVERY_REQUIRED", "STOPPED", "COMPLETE"]},
+    "updatedAt": {"type": "string"}, "elapsedSeconds": {"type": "integer", "minimum": 0},
+    "maintenanceWindow": {"type": ["object", "null"]}
+  }
+}

@@ -192,6 +192,20 @@ func receiptHandler(response http.ResponseWriter, request *http.Request) {
 	_, _ = response.Write(receipt)
 }
 
+func listenErrorIsRetryable(err error) bool {
+	return errors.Is(err, syscall.EADDRNOTAVAIL)
+}
+
+func serveReceiptHTTP() error {
+	server := &http.Server{
+		Addr: listenAddress, Handler: http.HandlerFunc(receiptHandler),
+		ReadHeaderTimeout: 2 * time.Second, ReadTimeout: 2 * time.Second,
+		WriteTimeout: 2 * time.Second, IdleTimeout: 2 * time.Second,
+		MaxHeaderBytes: 4 * 1024,
+	}
+	return server.ListenAndServe()
+}
+
 func main() {
 	if os.Geteuid() != 0 {
 		log.Fatal("cure mark publisher must run as root")
@@ -199,11 +213,12 @@ func main() {
 	if _, err := verifiedReceipt(); err != nil {
 		log.Fatalf("cure mark unavailable: %v", err)
 	}
-	server := &http.Server{
-		Addr: listenAddress, Handler: http.HandlerFunc(receiptHandler),
-		ReadHeaderTimeout: 2 * time.Second, ReadTimeout: 2 * time.Second,
-		WriteTimeout: 2 * time.Second, IdleTimeout: 2 * time.Second,
-		MaxHeaderBytes: 4 * 1024,
+	for {
+		err := serveReceiptHTTP()
+		if !listenErrorIsRetryable(err) {
+			log.Fatal(err)
+		}
+		log.Printf("receipt address not assigned yet; retrying: %v", err)
+		time.Sleep(2 * time.Second)
 	}
-	log.Fatal(server.ListenAndServe())
 }

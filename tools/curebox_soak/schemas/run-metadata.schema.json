@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://curebox.macch.ai/schemas/soak/run-metadata-v1.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "runId", "startedAt", "host", "configSha256", "enrollmentSha256", "classification", "safetyControlsAreCureEvidence"],
+  "properties": {
+    "schemaVersion": {"const": 1}, "runId": {"type": "string"}, "startedAt": {"type": "string"},
+    "host": {"type": "object"}, "configSha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "enrollmentSha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "classification": {"const": "remediated-with-residual-risk"}, "safetyControlsAreCureEvidence": {"const": false}
+  }
+}

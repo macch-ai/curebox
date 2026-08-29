@@ -68,7 +68,7 @@ var targetPayloads = []payloadSpec{
 			ByNamePath: byNameRoot + "/vendor",
 			DevicePath: "/dev/block/mmcblk0p19",
 			Size:       419_430_400,
-			SHA256:     "ee552c155d8ee64216a92ccef8d186aa6ed1e4d21e4d63cc5e1d30ebbf2bee3d",
+			SHA256:     "c366a5b04df7202f9367eacd60c19ea8aa2f7de1653ad44b64712a711d607d73",
 		},
 	},
 	{

@@ -36,6 +36,26 @@ const makeEnvelope = (payloadOverride: unknown = payload) => {
 };
 
 describe('verifyCureMark', () => {
+  it('matches the shared verifier corpus', () => {
+    const corpus = JSON.parse(readFileSync('test/fixtures/cure-mark/corpus.json', 'utf8')) as {
+      cases: Array<{ source: string; mutation: string; valid: boolean }>;
+    };
+    corpus.cases.forEach((fixture) => {
+      const parsed = JSON.parse(readFileSync(fixture.source, 'utf8')) as Record<string, unknown>;
+      if (fixture.mutation === 'flip-signature') {
+        const signature = String(parsed.signature);
+        parsed.signature = `${signature[0] === 'A' ? 'B' : 'A'}${signature.slice(1)}`;
+      } else if (fixture.mutation === 'extra-envelope-key') {
+        parsed.unexpected = true;
+      } else if (fixture.mutation === 'extra-payload-key') {
+        const decoded = Buffer.from(String(parsed.payload), 'base64url').toString('utf8');
+        const mutated = { ...(JSON.parse(decoded) as Record<string, unknown>), unexpected: true };
+        parsed.payload = Buffer.from(JSON.stringify(mutated)).toString('base64url');
+      }
+      expect(verifyCureMark(JSON.stringify(parsed), TRUSTED_CURE_MARK_KEYS) !== null).toBe(fixture.valid);
+    });
+  });
+
   it('verifies the committed exact RC8 dent with the production trust anchor', () => {
     const raw = readFileSync('artifacts/rc8/cure-mark.json', 'utf8');
     const verified = verifyCureMark(raw, TRUSTED_CURE_MARK_KEYS);

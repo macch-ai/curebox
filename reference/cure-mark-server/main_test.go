@@ -1,8 +1,10 @@
 package main
 
 import (
+	"fmt"
 	"os"
 	"strings"
+	"syscall"
 	"testing"
 )
 
@@ -38,5 +40,14 @@ func TestValidateEvidenceRejectsIncompleteJournal(t *testing.T) {
 	}
 	if err := validateEvidence(receipt, []byte("RESULT=PASS\n")); err == nil {
 		t.Fatal("expected incomplete journal to fail")
+	}
+}
+
+func TestListenRetriesOnlyWhileFixedAddressIsUnavailable(t *testing.T) {
+	if !listenErrorIsRetryable(fmt.Errorf("listen failed: %w", syscall.EADDRNOTAVAIL)) {
+		t.Fatal("address-not-available must be retried")
+	}
+	if listenErrorIsRetryable(syscall.EADDRINUSE) {
+		t.Fatal("address-in-use must fail closed")
 	}
 }

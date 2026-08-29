@@ -1,0 +1,12 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://curebox.macch.ai/schemas/soak/sample-v1.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "timestamp", "intervalSeconds", "uploadBitsPerSecond", "uploadPacketsPerSecond", "downloadBitsPerSecond", "linkUp"],
+  "properties": {
+    "schemaVersion": {"const": 1}, "timestamp": {"type": "string"}, "intervalSeconds": {"type": "number", "exclusiveMinimum": 0},
+    "uploadBitsPerSecond": {"type": "integer", "minimum": 0}, "uploadPacketsPerSecond": {"type": "integer", "minimum": 0},
+    "downloadBitsPerSecond": {"type": "integer", "minimum": 0}, "linkUp": {"type": "boolean"}
+  }
+}
