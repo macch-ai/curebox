@@ -1,4 +1,9 @@
-# Third-party notices
+# CureBox notices
+
+CureBox
+Copyright 2026 Macch
+
+## Third-party notices
 
 ## Android SDK Platform-Tools
 

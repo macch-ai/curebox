@@ -1,10 +1,6 @@
 # CureBox
 
-CureBox is a cross-platform desktop cure station for vulnerable Android TV
-boxes. It prepares an isolated direct-LAN network, identifies supported
-hardware families, installs a signed full-image cure through stock recovery,
-and leaves a signed, non-secret device mark that remains detectable after a
-normal factory reset.
+[CureBox](https://macch.ai/tvbox/) identifica y repara TV Boxes vulnerables para cerrar de raíz los accesos que permiten instalar malware.
 
 > [!WARNING]
 > The first public release is an engineering preview. Its desktop packages are
@@ -77,7 +73,5 @@ the reference x230 deployment. See the [soak-test runbook](docs/SOAK-TEST.md).
 Security boundaries and disclosure guidance are in [SECURITY.md](SECURITY.md).
 Third-party attributions are in [NOTICE.md](NOTICE.md).
 
-Copyright Macch. The repository is public for auditability, but no license to
-copy, modify, or redistribute the CureBox source or firmware is granted unless
-Macch provides one separately. Third-party components remain under their own
-licenses.
+Copyright 2026 Macch. Licensed under the [Apache License 2.0](LICENSE).
+Third-party components remain under their own licenses.
