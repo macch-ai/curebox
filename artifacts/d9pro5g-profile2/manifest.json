@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 1,
+  "profileId": "dinax-d9pro5g-profile2-v1",
+  "scope": "Exact D9PRO5G/bigfish profile with the pinned boot chain and 1700M/1000M/1000M system/cache/vendor layout.",
+  "source": {
+    "fastbootSha256": "d52eba0ce348e789bbd0b98c1a115711c999955cc6f1d125d12cc8c1443cfcef",
+    "bootargsSha256": "178a1f799818d3d98e1ca931523079106cc02327be92548f5472787c2262fd1d",
+    "recoverySha256": "efc1a9162ac4eab52d1d068a0d04cb5c0465a61d5717ca91558be027e1e8a934",
+    "deviceinfoSha256": "94f6aa75ef2978487578558094728c3642cb59bb0ce7062c4fee931e7b974442",
+    "dtboSha256": "3c83d55dd70386ff945de5468e40da215e7b34dc46a040747444ff49e6813822",
+    "recoverybakSha256": "646207a8d585193baf1796dd54f2b2f6f530a05697745695e7deeb52a230801c",
+    "bootSha256": "9a08c41e350247683fcee813c7efe13a2d57da5d73c1126dad2b569375ef2cb6",
+    "systemSha256": "09572863d16db1ee6bb87ce907b2febeaaec919213fe7f135fc2778e35c275db",
+    "vendorSha256": "17ec8681166541fdf469cd74e62111b89a5d2e0e64d990bacc4383c87255bdaf"
+  },
+  "target": {
+    "systemSha256": "701d0ef74529676fb4e090b7d659e356ae97675623eb3bb4a27c6d61c412f6ee",
+    "vendorSha256": "f7a770431f3765c5c0c86c171927aa3eee6d660baa294c611e49b4478b7d8a31",
+    "launcherSha256": "db9d535ccc3eb6ff4f98419ddd357900be2ff9cc8c4eda3c01799cc3c1df8fa5"
+  },
+  "package": {
+    "file": "dinax-cure-d9pro5g-v1-signed.zip",
+    "bytes": 626951212,
+    "sha256": "2912c8b4d7cf7c4ceeb10578e095654f896be79776716ce10895f6a517a99401",
+    "androidWholeFileCmsSignerSha256": "A40DA80A59D170CAA950CF15C18C454D47A39B26989D8B640ECD745BA71BF5DC",
+    "entryCount": 5,
+    "updaterSha256": "2112ecff994cd86ad62f0de1c706742dad0230db65c55582f20e9cca63f993a5"
+  },
+  "receipt": {
+    "id": "dinax-d9pro5g-profile2-v1-20260828",
+    "sha256": "da428a255c73e5833743dfe9b8e33c61dadacb319c57e1898d56392d07855ad5"
+  },
+  "validation": {
+    "filesystemChecks": "PASS",
+    "deterministicUpdaterBuild": true,
+    "deterministicPublisherBuild": true,
+    "deterministicSignedPackage": true,
+    "wholeFileCmsVerification": "PASS",
+    "tamperNegativeControl": "PASS",
+    "oldKernelRuntimeSmoke": "PASS"
+  }
+}

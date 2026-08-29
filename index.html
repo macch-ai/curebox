@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Elimina vulnerabilidades de TV boxes para evitar su uso en botnets." />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self' ws: http://localhost:*; object-src 'none'; base-uri 'none'; frame-ancestors 'none'" />
+    <link rel="icon" href="/src/assets/macch-mark-black.svg" />
+    <link rel="stylesheet" href="/src/index.css" />
+    <title>Macch - CureBox</title>
+  </head>
+  <body>
+    <div class="scanlines" aria-hidden="true"></div>
+
+    <header class="brand-bar">
+      <div class="brand-lockup" aria-label="Macch - CureBox">
+        <img src="/src/assets/macch-logo-full-black.png" alt="Macch" />
+        <span aria-hidden="true">—</span>
+        <strong>CureBox</strong>
+      </div>
+      <button id="audio-toggle" class="audio-toggle" type="button" aria-pressed="false" aria-label="Silenciar música" title="Silenciar música">
+        <span id="audio-icon" class="audio-icon" aria-hidden="true"></span>
+        <span id="audio-label">SILENCIAR</span>
+      </button>
+    </header>
+
+    <main class="shell">
+      <header class="masthead">
+        <div class="product-copy">
+          <h1>Eliminá vulnerabilidades de tu TV box</h1>
+        </div>
+
+        <div class="station-lights" aria-label="Estado de la estación">
+          <div><i></i><span>SISTEMA</span><strong id="platform-value">LISTO</strong></div>
+          <div><i></i><span>RED AISLADA</span><strong id="lan-value">SIN INICIAR</strong></div>
+          <div><i></i><span>CONEXIÓN</span><strong id="adb-value">LISTA</strong></div>
+        </div>
+      </header>
+
+      <section class="display-panel" aria-labelledby="headline">
+        <div class="orb" aria-hidden="true">
+          <img src="/src/assets/macch-mark-white.svg" alt="" />
+          <span></span>
+        </div>
+        <div class="verdict-copy">
+          <span id="verdict-badge" data-kind="WAITING">LISTO</span>
+          <h2 id="headline">Conectá una TV box</h2>
+          <p id="subline">CureBox la detectará automáticamente.</p>
+          <progress id="cure-progress" max="100" value="0" hidden aria-label="Progreso de verificación o reparación"></progress>
+        </div>
+        <div class="signal" aria-hidden="true">
+          <div class="equalizer"><b></b><b></b><b></b><b></b><b></b><b></b></div>
+        </div>
+      </section>
+
+      <div class="workspace">
+        <section class="rack" aria-labelledby="targets-heading">
+          <div class="rack-title">
+            <div><span>01</span><h3 id="targets-heading">DISPOSITIVOS</h3></div>
+            <button id="refresh-button" type="button">↻ VOLVER A BUSCAR</button>
+          </div>
+          <div id="device-list" class="device-list"><p class="empty">Esperando un dispositivo…</p></div>
+          <dl id="facts" class="facts"></dl>
+        </section>
+
+        <section class="rack console-rack" aria-labelledby="sequence-heading">
+          <div class="rack-title">
+            <div><span>02</span><h3 id="sequence-heading">VERIFICACIÓN</h3></div>
+          </div>
+          <div id="lan-setup" class="lan-setup" data-state="NOT_STARTED">
+            <div>
+              <strong id="lan-setup-title">Prepará la red antes de conectar la box</strong>
+              <p id="lan-setup-detail">CureBox asignará la IP automáticamente. No configures una IP estática en la TV.</p>
+            </div>
+            <button id="prepare-lan-button" type="button">PREPARAR LAN</button>
+          </div>
+          <ol class="operator-steps" aria-label="Pasos para conectar la TV box">
+            <li>Abrí CureBox y aprobá el permiso del sistema.</li>
+            <li>Conectá el cable LAN directo a esta máquina.</li>
+            <li>Conectá la alimentación de la TV box.</li>
+            <li>Esperá la detección automática. No uses IP estática.</li>
+          </ol>
+          <ol class="sequence">
+            <li class="ready">Conexión autorizada</li>
+            <li>Dispositivo aislado</li>
+            <li>Modelo identificado</li>
+            <li>Firmware verificado</li>
+            <li>Reparación validada</li>
+            <li>Control final</li>
+          </ol>
+          <div id="event-log" class="event-log" aria-live="polite"><div>Esperando un dispositivo.</div></div>
+        </section>
+      </div>
+
+      <footer class="controls">
+        <button id="scan-button" class="secondary" type="button" disabled>VERIFICAR DISPOSITIVO</button>
+        <button id="cure-button" class="cure" type="button" disabled title="Primero verificá el dispositivo">
+          <span>INICIAR REPARACIÓN</span>
+        </button>
+      </footer>
+    </main>
+
+    <script type="module" src="/src/renderer.ts"></script>
+  </body>
+</html>

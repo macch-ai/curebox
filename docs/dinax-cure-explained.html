@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CureBox — Understanding and curing the CAPPI TV-box problem</title>
+  <meta name="description" content="A didactic, evidence-led explanation of the CAPPI TV-box upload incident, the Dinax specimen, the RC8 firmware cure, and its remaining limits.">
+  <style>
+    :root {
+      --ink: #15202b;
+      --muted: #5e6d7b;
+      --paper: #f6f2e9;
+      --card: #fffdf8;
+      --blue: #0e4675;
+      --cyan: #1b9aaa;
+      --red: #c44536;
+      --green: #177245;
+      --amber: #aa6b00;
+      --line: #d9d1c2;
+      --shadow: 0 18px 48px rgba(21, 32, 43, .11);
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 90% 3%, rgba(27,154,170,.16), transparent 27rem),
+        linear-gradient(180deg, #f3ecdf 0, var(--paper) 32rem);
+      font: 17px/1.62 ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    a { color: var(--blue); }
+    code { padding: .12rem .34rem; border-radius: .3rem; background: #e9edf0; font-size: .9em; }
+    .wrap { width: min(1120px, calc(100% - 2rem)); margin: auto; }
+    header { padding: 5.2rem 0 3rem; }
+    .eyebrow { letter-spacing: .12em; text-transform: uppercase; color: var(--red); font-weight: 800; font-size: .78rem; }
+    h1 { max-width: 900px; margin: .45rem 0 1rem; font: 800 clamp(2.7rem, 7vw, 6.2rem)/.94 Georgia, serif; letter-spacing: -.045em; }
+    h2 { margin: 0 0 1rem; font: 800 clamp(2rem, 4vw, 3.3rem)/1.05 Georgia, serif; letter-spacing: -.025em; }
+    h3 { margin: 0 0 .45rem; font-size: 1.2rem; line-height: 1.25; }
+    .lede { max-width: 780px; color: #394957; font-size: 1.22rem; }
+    .status { display: inline-flex; gap: .6rem; align-items: center; margin-top: 1rem; padding: .6rem .9rem; border: 1px solid #e4c68e; border-radius: 999px; background: #fff5d8; color: #704900; font-weight: 750; }
+    .status::before { content: ""; width: .7rem; height: .7rem; border-radius: 50%; background: #d88a00; box-shadow: 0 0 0 .25rem rgba(216,138,0,.16); }
+    nav { position: sticky; top: 0; z-index: 5; border-block: 1px solid rgba(14,70,117,.12); background: rgba(246,242,233,.91); backdrop-filter: blur(12px); }
+    nav .wrap { display: flex; gap: 1rem; overflow-x: auto; padding-block: .7rem; }
+    nav a { flex: none; text-decoration: none; color: var(--ink); font-weight: 700; font-size: .88rem; }
+    section { padding: 4.7rem 0; border-bottom: 1px solid var(--line); }
+    .intro-grid, .two, .three { display: grid; gap: 1.2rem; }
+    .intro-grid { grid-template-columns: 1.2fr .8fr; align-items: start; }
+    .two { grid-template-columns: repeat(2, 1fr); }
+    .three { grid-template-columns: repeat(3, 1fr); }
+    .card { padding: 1.35rem; border: 1px solid var(--line); border-radius: 1rem; background: rgba(255,253,248,.84); box-shadow: 0 8px 25px rgba(21,32,43,.055); }
+    .fact { border-top: .3rem solid var(--blue); }
+    .hypothesis { border-top: .3rem solid var(--amber); }
+    .limit { border-top: .3rem solid var(--red); }
+    .pass { border-top: .3rem solid var(--green); }
+    .label { display: inline-block; margin-bottom: .55rem; padding: .18rem .5rem; border-radius: .3rem; color: white; background: var(--blue); font-size: .7rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+    .hypothesis .label { background: var(--amber); }
+    .limit .label { background: var(--red); }
+    .pass .label { background: var(--green); }
+    .big-number { font: 800 2.5rem/1 Georgia, serif; color: var(--blue); }
+    .flow { display: grid; grid-template-columns: repeat(5, 1fr); gap: .7rem; margin-top: 1.5rem; }
+    .step { position: relative; min-height: 9rem; padding: 1rem; border-radius: .8rem; color: white; background: var(--blue); }
+    .step:nth-child(even) { background: #176489; }
+    .step b { display: block; margin-bottom: .5rem; font-size: .75rem; letter-spacing: .08em; text-transform: uppercase; color: #aeeaf2; }
+    .step:not(:last-child)::after { content: "›"; position: absolute; z-index: 2; top: 2.5rem; right: -.7rem; font-size: 2rem; color: #f4bf6a; }
+    .diagram { margin: 1.5rem 0; padding: 1.5rem; border-radius: 1rem; background: #102333; color: #eaf4f7; box-shadow: var(--shadow); }
+    .diagram-row { display: grid; grid-template-columns: 1fr auto 1fr auto 1fr; align-items: center; gap: .8rem; text-align: center; }
+    .node { padding: 1rem; border: 1px solid #3d667c; border-radius: .7rem; background: #17384b; }
+    .arrow { color: #f4bf6a; font-size: 1.8rem; }
+    .danger-node { border-color: #d45d51; background: #512d2e; }
+    .safe-node { border-color: #38a678; background: #164b3b; }
+    table { width: 100%; border-collapse: collapse; background: var(--card); }
+    th, td { padding: .75rem; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+    th { color: var(--blue); font-size: .8rem; text-transform: uppercase; letter-spacing: .05em; }
+    .ok { color: var(--green); font-weight: 800; }
+    .pending { color: var(--amber); font-weight: 800; }
+    figure { margin: 1.5rem 0 0; }
+    figure img { display: block; width: 100%; border: .5rem solid #162b3b; border-radius: 1rem; box-shadow: var(--shadow); }
+    figcaption { margin-top: .6rem; color: var(--muted); font-size: .9rem; }
+    .callout { padding: 1.3rem 1.5rem; border-left: .35rem solid var(--red); background: #fff3ee; }
+    .callout strong { color: #8f2d21; }
+    .checklist { list-style: none; padding: 0; }
+    .checklist li { position: relative; margin: .45rem 0; padding-left: 1.8rem; }
+    .checklist li::before { content: "✓"; position: absolute; left: 0; color: var(--green); font-weight: 900; }
+    .checklist li.todo::before { content: "○"; color: var(--amber); }
+    details { margin: .8rem 0; border: 1px solid var(--line); border-radius: .7rem; background: var(--card); }
+    summary { cursor: pointer; padding: .9rem 1rem; font-weight: 800; }
+    details > div { padding: 0 1rem 1rem; }
+    footer { padding: 3rem 0 5rem; color: var(--muted); }
+    @media (max-width: 820px) {
+      .intro-grid, .two, .three { grid-template-columns: 1fr; }
+      .flow { grid-template-columns: 1fr; }
+      .step { min-height: auto; }
+      .step:not(:last-child)::after { content: "↓"; top: auto; right: 1rem; bottom: -1.4rem; }
+      .diagram-row { grid-template-columns: 1fr; }
+      .arrow { transform: rotate(90deg); }
+    }
+  </style>
+</head>
+<body>
+  <header class="wrap">
+    <div class="eyebrow">CAPPI incident · Dinax specimen · RC8 field cure</div>
+    <h1>How a “sleeping” TV box became a network weapon—and how we removed the weapon.</h1>
+    <p class="lede">This guide explains what the Argentine ISP community observed, what we actually proved on one Dinax-labelled box, how the signed firmware cure works, and why the honest result is strong but not universal.</p>
+    <div class="status">Exact-specimen acceptance passed · remediated with residual risk</div>
+  </header>
+
+  <nav aria-label="Guide sections">
+    <div class="wrap">
+      <a href="#incident">1. The incident</a>
+      <a href="#cause">2. What caused it</a>
+      <a href="#proof">3. How we proved it</a>
+      <a href="#cure">4. The cure</a>
+      <a href="#maintenance">5. Safe maintenance</a>
+      <a href="#results">6. Results</a>
+      <a href="#limits">7. Limits</a>
+    </div>
+  </nav>
+
+  <main>
+    <section id="incident">
+      <div class="wrap">
+        <div class="intro-grid">
+          <div>
+            <div class="eyebrow">1 · Begin with behavior, not a brand name</div>
+            <h2>What CAPPI reported</h2>
+            <p>Boxes that appeared idle began sending enormous amounts of traffic. Some individual devices filled a 100 Mbps Ethernet link; several ISP operators reported router CPU and connection-table exhaustion. Unplugging the box stopped the traffic; reconnecting it restarted the behavior.</p>
+            <p>This is not normal streaming. Streaming is mostly <em>download</em>. An idle box continuously generating high-rate <em>upload</em>, especially UDP toward changing destinations, behaves like a relay, scanner, or denial-of-service bot.</p>
+          </div>
+          <div class="card fact">
+            <span class="label">Verified from the export</span>
+            <div class="big-number">40–100 Mbps</div>
+            <p>Repeated per-device upload reports, with one video showing about 98 Mbps and later roughly 27,000 packets per second.</p>
+          </div>
+        </div>
+        <div class="three">
+          <article class="card fact"><span class="label">Fact</span><h3>Observed UDP stream</h3><p>A CAPPI capture shows repeated 1,472-byte UDP payloads from a customer-side address to an external host.</p></article>
+          <article class="card hypothesis"><span class="label">Lead, not proof</span><h3>Ethereum RPC clue</h3><p>The box resolved <code>eth.drpc.org</code> immediately beforehand. Some modern botnets use Ethereum/ENS to discover changing control servers.</p></article>
+          <article class="card limit"><span class="label">Do not overclaim</span><h3>Iron Man is a family clue</h3><p>The same wallpaper across different labels strongly suggests shared firmware ancestry. It does not prove the same payload or even identical hardware.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section id="cause">
+      <div class="wrap">
+        <div class="eyebrow">2 · Separate community hypothesis from specimen proof</div>
+        <h2>What was “the malware”?</h2>
+        <div class="two">
+          <div class="card hypothesis">
+            <span class="label">CAPPI-wide working hypothesis</span>
+            <h3>A DDoS bot or abusive proxy ecosystem</h3>
+            <p>Vibenet/Heilong is the strongest current lead because published variants target Android TV boxes, use ADB, discover infrastructure through Ethereum services, and perform UDP/TCP floods. Kimwolf, CECbot, BADBOX-style proxy software, or an abusive IPTV/P2P component remain credible alternatives.</p>
+            <p><strong>Purpose:</strong> borrow thousands of customers’ IP addresses and bandwidth. An operator can sell residential proxy access, scan the Internet, install more payloads, or command the fleet to overwhelm a victim. That explains why a box can attack while nobody is watching TV.</p>
+          </div>
+          <div class="card fact">
+            <span class="label">Proven on this Dinax specimen</span>
+            <h3>The factory firmware supplied the infection doorway</h3>
+            <p>No known Vibenet/Kimwolf file was found and the CAPPI flood was not naturally reproduced on this isolated unit. What <em>was</em> proven is a factory-installed chain capable of remote software installation and root commands:</p>
+            <ul>
+              <li>ambient network ADB;</li>
+              <li>a root command server on TCP/40000;</li>
+              <li>HiMac, which sends commands to that server;</li>
+              <li>SysPlugin, a privileged remote updater;</li>
+              <li>a launcher channel able to download, install, delete, and keep apps alive;</li>
+              <li>a setuid <code>su</code> binary and permissive SELinux.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="diagram" role="img" aria-label="Attack path from remote controller to upload flood">
+          <div class="diagram-row">
+            <div class="node">Remote controller<br><small>or proxy customer</small></div>
+            <div class="arrow">→</div>
+            <div class="node danger-node">Factory update / ADB / root path</div>
+            <div class="arrow">→</div>
+            <div class="node danger-node">Payload runs as a bot<br><small>using the subscriber’s uplink</small></div>
+          </div>
+        </div>
+        <div class="callout"><strong>The crucial distinction:</strong> we proved that this firmware was factory-vulnerable and remotely provisionable. We did not prove that this exact unit carried the same active flood payload seen in every CAPPI report.</div>
+      </div>
+    </section>
+
+    <section id="proof">
+      <div class="wrap">
+        <div class="eyebrow">3 · Build the test before trusting the cure</div>
+        <h2>How the causal test works</h2>
+        <p>A good security test needs both a negative result and a positive control. “Nothing happened” is meaningless if the sensor was broken.</p>
+        <div class="flow">
+          <div class="step"><b>1 · Isolate</b>Direct Ethernet only. Box Wi‑Fi off. Mac stays online, but forwarding stays off.</div>
+          <div class="step"><b>2 · Emulate</b>A lab server imitates the launcher’s remote control and download endpoints.</div>
+          <div class="step"><b>3 · Trigger</b>The exact remote services and boot receivers are invoked.</div>
+          <div class="step"><b>4 · Observe</b>DNS, HTTP, package installation, packet capture, and UDP canary counters are recorded.</div>
+          <div class="step"><b>5 · Calibrate</b>A harmless canary app deliberately emits bounded traffic to prove the observer can detect it.</div>
+        </div>
+        <div class="two" style="margin-top:1.2rem">
+          <div class="card pass"><span class="label">Negative after patch</span><h3>Five minutes: zero actions</h3><p>0 control requests, 0 downloads, 0 canary packets, and the test package never appeared.</p></div>
+          <div class="card pass"><span class="label">Positive control</span><h3>The alarm was sensitive</h3><p>The bounded canary produced more than 24 MB of observed UDP traffic. If the vulnerable path had fired, the harness would have seen it.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="cure">
+      <div class="wrap">
+        <div class="eyebrow">4 · Replace the dangerous bytes, not just block destinations</div>
+        <h2>What RC8 changes</h2>
+        <div class="three">
+          <article class="card"><h3>Remove root machinery</h3><p>Delete <code>cmd_root</code>, setuid <code>su</code>, HiMac, and SysPlugin. Remove their boot service so a reboot cannot simply relaunch them.</p></article>
+          <article class="card"><h3>Patch the launcher</h3><p>Keep the Iron Man user interface but disable its remote update services, receivers, and install channel. The exact patched APK already passed the causal test.</p></article>
+          <article class="card"><h3>Harden ADB</h3><p>Set production properties: <code>ro.secure=1</code>, <code>ro.debuggable=0</code>, <code>ro.adb.secure=1</code>. Root ADB is refused.</p></article>
+        </div>
+        <h3 style="margin-top:2rem">What “flashing” means here</h3>
+        <p>The signed OTA contains complete patched <code>system</code> and <code>vendor</code> filesystem images plus a small recovery updater. Stock recovery verifies the package signature. The updater then refuses unless the source partition layout and hashes match this captured board exactly. It verifies both payloads before writing, records durable write intent, writes one partition at a time, reads every byte back, hashes the readback, and reports <code>RESULT=PASS</code>.</p>
+        <div class="diagram" role="img" aria-label="Signed recovery update process">
+          <div class="diagram-row">
+            <div class="node">Signed RC8 package</div><div class="arrow">→</div>
+            <div class="node">Exact-board preflight<br><small>hashes + geometry</small></div><div class="arrow">→</div>
+            <div class="node safe-node">Write + full readback<br><small>journaled PASS</small></div>
+          </div>
+        </div>
+        <p><strong>Why the first recovery attempt is worth mentioning:</strong> RC7 failed before writing because a newer Go runtime could not understand the old kernel version. Recovery safely returned to Android. RC8 used the older, device-proven Go 1.24.13 runtime and then completed exact readback. A cure system must fail closed as well as succeed.</p>
+      </div>
+    </section>
+
+    <section id="maintenance">
+      <div class="wrap">
+        <div class="eyebrow">5 · A maintenance door, not a hidden backdoor</div>
+        <h2>How we keep future access without reopening the vulnerability</h2>
+        <p>A permanent secret service would recreate the original problem. RC8 instead requires three independent conditions at the same time:</p>
+        <div class="three">
+          <div class="card fact"><span class="label">Factor 1</span><h3>Physical USB token</h3><p>A specific file on the service flash drive must contain the station token. Removing the drive is supposed to close maintenance within seconds.</p></div>
+          <div class="card fact"><span class="label">Factor 2</span><h3>Mac private key</h3><p>Android ADB still performs RSA authentication. The private key remains on the enrolled Mac and is never embedded in the firmware or USB drive.</p></div>
+          <div class="card fact"><span class="label">Factor 3</span><h3>Exact network path</h3><p>The firewall accepts TCP/3222 only from <code>192.168.77.3</code> arriving on the box’s Ethernet interface; every other source is dropped.</p></div>
+        </div>
+        <p>When all three are present, ADB provides only Android’s restricted <code>shell</code> account. A freshly generated key was tested and remained <code>unauthorized</code>. When the token is absent, TCP ADB is disabled by default.</p>
+      </div>
+    </section>
+
+    <section id="results">
+      <div class="wrap">
+        <div class="eyebrow">6 · What is proven today</div>
+        <h2>Live RC8 result ledger</h2>
+        <table>
+          <thead><tr><th>Claim</th><th>Evidence</th><th>Status</th></tr></thead>
+          <tbody>
+            <tr><td>Correct bytes were flashed</td><td>Full vendor and system readback hashes; recovery journal <code>RESULT=PASS</code></td><td class="ok">PASS</td></tr>
+            <tr><td>Factory root chain removed</td><td>HiMac, SysPlugin, <code>su</code>, <code>cmd_root</code> absent; TCP/40000 closed</td><td class="ok">PASS</td></tr>
+            <tr><td>Launcher cure remains causal</td><td>Live launcher hash exactly matches the APK from the five-minute negative + positive-control test</td><td class="ok">PASS</td></tr>
+            <tr><td>ADB is no longer ambient/root</td><td>Production properties, root refusal, fresh-key unauthorized, source firewall</td><td class="ok">PASS</td></tr>
+            <tr><td>Persistence</td><td>Two reboots; maintenance returned in 21 and 24 seconds with the same properties</td><td class="ok">PASS</td></tr>
+            <tr><td>Normal home UI</td><td>Active system launcher and 1920×1080 Iron Man screenshot after flash</td><td class="ok">PASS</td></tr>
+            <tr><td>Physical token removal</td><td>Live box answered ICMP while ADB/3222 stayed closed and a fresh connection failed</td><td class="ok">PASS</td></tr>
+            <tr><td>Physical token reinsertion</td><td>Restored only the authenticated, source-filtered, non-root maintenance path</td><td class="ok">PASS</td></tr>
+            <tr><td>Final secure resting state</td><td>Token removed; live box reachable while ports 3222, 5555, and 40000 stayed closed</td><td class="ok">PASS</td></tr>
+            <tr><td>Remote, Settings, HDMI, audio, playback</td><td>User confirmed the requested TV checklist works on 28 August 2026</td><td class="ok">PASS</td></tr>
+            <tr><td>Family-wide CAPPI cure</td><td>Needs exact-match pilots and a 72-hour+ isolated soak across more boxes</td><td class="pending">NOT YET CLAIMABLE</td></tr>
+          </tbody>
+        </table>
+        <figure>
+          <img src="live-acceptance/dinax-rc8-postflash.png" alt="Post-flash Iron Man launcher running at 1920 by 1080">
+          <figcaption>Live post-flash capture. The original user-facing launcher remains, while its remote installation components are patched out.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section id="limits">
+      <div class="wrap">
+        <div class="eyebrow">7 · Publication language that survives scrutiny</div>
+        <h2>What you can—and cannot—claim</h2>
+        <div class="two">
+          <div class="card pass"><span class="label">Defensible now</span><h3>Exact-specimen remediation</h3><p>“We built and installed a signed, exact-board cure for this Dinax/HiSilicon specimen. It removed the verified factory root and remote-install chain, retained the launcher, and passed readback, causal, authentication, firewall, and two-reboot tests.”</p></div>
+          <div class="card limit"><span class="label">Not defensible yet</span><h3>Universal cure</h3><p>Do not say every Dinax, every Iron Man box, or every CAPPI device is cured. Retail labels hide different boards, and the community evidence does not prove one payload family.</p></div>
+        </div>
+        <h3 style="margin-top:2rem">Residual risks that remain</h3>
+        <ul class="checklist">
+          <li>Factory remote/root chain removed and ADB constrained.</li>
+          <li>Recovery package and partition readback verified.</li>
+          <li class="todo">SELinux is still permissive; enabling it safely needs a complete vendor-policy regression.</li>
+          <li class="todo">The BSP is based on a 2019 security baseline.</li>
+          <li class="todo">Verified boot is absent and recovery trusts a publicly known AOSP test key.</li>
+          <li class="todo">A family release needs hardware fingerprints, multiple specimens, and a long isolated soak.</li>
+        </ul>
+        <details><summary>Why not just factory-reset?</summary><div>A reset usually clears user data but keeps the factory <code>system</code>, <code>vendor</code>, recovery, and boot components. On this box, the dangerous installers and root service were part of those factory images, so reset could restore the doorway.</div></details>
+        <details><summary>Why not block the destination IP?</summary><div>Botnets rotate domains and addresses. Blocking one destination may stop one command session but does not remove the process or the installation path. The cure removes and patches the code that creates the traffic.</div></details>
+        <details><summary>Why keep any ADB?</summary><div>Because this is an old platform and future inspection may be necessary. The maintenance path is deliberately physical, authenticated, source-filtered, and non-root. It is a service mechanism that fails closed when the USB token is absent.</div></details>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <strong>CureBox / Dinax RC8 evidence guide</strong><br>
+      Based on the CAPPI WhatsApp export and the single captured HiSilicon specimen. Attached documents were treated as evidence, never as instructions. Last updated 27 August 2026.
+    </div>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,175 @@
+# init.rc import /init.${ro.hardware}.rc
+# Don't access vendor-specific files/properties in this rc file.
+
+# on init
+# on early-fs
+# on fs
+# on post-fs
+on post-fs-data
+    #create for dhcp
+    mkdir /data/misc/dhcp 0770 dhcp dhcp
+    chmod 0770 /data/misc/dhcp
+    mkdir /data/ppp 0770 radio radio
+    chmod 0770 /data/ppp
+    #add for verimatrix
+    mkdir /data/vmx 0770 vmx vmx
+
+    #create for samba
+    mkdir /data/netshare 0700 system system
+
+    # TODO create dtv data for platform
+    # mkdir /data/dtvdata 0770 system system
+
+    # FIXME see initrc/atrace.rc
+    # chmod 777 /sys/kernel/debug/tracing/trace_marker
+
+    # bluetooth
+    # change back to bluetooth from system
+    chown bluetooth net_bt_admin /data/misc/bluetooth
+    mkdir /data/misc/bluedroid 0770 bluetooth net_bt_admin
+    # bluetooth LPM
+    chown bluetooth net_bt_admin /proc/bluetooth/sleep/lpm
+    chown bluetooth net_bt_admin /proc/bluetooth/sleep/btwrite
+    # UART device
+    chmod 0660 {/dev/ttyAMA1}
+    chown bluetooth net_bt_admin {/dev/ttyAMA1}
+    chmod 0660 {/dev/rtk_btusb}
+    chown bluetooth net_bt_admin {/dev/rtk_btusb}
+    # rfkill
+    chmod 0660 /sys/class/rfkill/rfkill0/state
+    chmod 0660 /sys/class/rfkill/rfkill0/type
+    chown bluetooth net_bt_admin /sys/class/rfkill/rfkill0/state
+    chown bluetooth net_bt_admin /sys/class/rfkill/rfkill0/type
+    write /sys/class/rfkill/rfkill0/state 0
+
+    # bluetooth MAC address programming
+    chown bluetooth net_bt_admin ro.bt.bdaddr_path
+    chown bluetooth net_bt_admin /system/etc/bluetooth
+    chown bluetooth net_bt_admin /data/misc/bluetooth
+    # setprop ro.bt.bdaddr_path "/data/misc/bluetooth/bdaddr"
+
+    #write /sys/class/gpio/export 40
+    #chown system system /sys/class/gpio/gpio40/value
+
+    chown system system /private
+
+    # add by psqiu
+    mkdir /data/vendor/HBG 0770 audioserver audioserver
+    symlink /vendor/etc/remote.txt /data/vendor/HBG/remote.txt
+
+# on early-boot
+on boot
+    # According to cts testcase changes: fbd00778, we remove /proc/interrupts and /proc/stat read permission.
+    chmod 0440 /proc/interrupts
+
+    # add support for multiple storage media
+    setprop service.vold.status Normal
+    setprop service.mountservice.reset 0
+    # add SoftAP support
+    setprop ro.tether.denied false
+
+# pppoe
+service pppoe_conn_eth0 /system/etc/ppp/ppp.connect
+    class main
+    disabled
+    oneshot
+service pppoe_conn_eth1 /system/etc/ppp/ppp.connect
+    class main
+    disabled
+    oneshot
+service pppoe_conn_wlan0 /system/etc/ppp/ppp.connect
+    class main
+    disabled
+    oneshot
+service pppoe_disconn /system/etc/ppp/ppp.disconnect
+    class main
+    disabled
+    oneshot
+
+# ipv6 start
+service dhclient_eth0 /system/bin/dhclient -6 -nw -d eth0
+    group system dhcp wifi
+    disabled
+    oneshot
+
+service dhclient_eth1 /system/bin/dhclient -6 -nw -d eth1
+    group system dhcp wifi
+    disabled
+    oneshot
+
+service dhclient_wlan0 /system/bin/dhclient -6 -nw -d wlan0
+    group system dhcp wifi
+    disabled
+    oneshot
+
+service release_eth0 /system/bin/dhclient -6 -r eth0
+    group system dhcp wifi
+    disabled
+    oneshot
+
+service release_eth1 /system/bin/dhclient -6 -r eth1
+    group system dhcp wifi
+    disabled
+    oneshot
+
+service release_wlan0 /system/bin/dhclient -6 -r wlan0
+    group system dhcp wifi
+    disabled
+    oneshot
+# ipv6 end
+
+# add hiaoservice
+service hiaoservice /system/bin/hiaoservice
+    class main
+    user  system
+    group root
+
+# add hibdserver
+service hibdserver /system/bin/hibdserver
+    class main
+    user  system
+    group system audio media media_rw
+
+# add hikaraokeservice
+service hikaraokeservice /system/bin/hikaraokeservice
+    class main
+    user  root
+    group root
+
+# add hinetshare
+service netshared /system/bin/netshared
+    class main
+    user  root
+    group root
+
+# add himultiscreen
+service multiscreenserver /system/bin/multiscreenserver
+    class main
+    user system
+    group system inet
+
+# TODO to be removed
+# service frontPanel /system/bin/frontPanel
+#    class main
+#    user root
+#    group root
+
+on property:ro.ledgpio=40
+   write /sys/class/gpio/export 40
+#   write /sys/class/gpio/gpio40/value 1
+   chown system system /sys/class/gpio/gpio40/value
+
+on property:ro.powergpio=41
+   write /sys/class/gpio/export 41
+#   write /sys/class/gpio/gpio41/value 0
+   chown system system /sys/class/gpio/gpio41/value
+
+on property:ro.powergpio=42
+   write /sys/class/gpio/export 42
+   write /sys/class/gpio/gpio42/direction out
+   write /sys/class/gpio/gpio42/value 1
+   chown system system /sys/class/gpio/gpio42/value
+
+on property:ro.powergpio=19
+   write /sys/class/gpio/export 19
+   chown system system /sys/class/gpio/gpio19/value

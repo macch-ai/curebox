@@ -1,0 +1,87 @@
+--- a/updater-main.go
++++ b/updater-main.go
+@@ -19,8 +19,8 @@
+ const (
+ 	byNameRoot          = "/dev/block/platform/soc/f9830000.himciv200.MMC/by-name"
+ 	bufferSize          = 1024 * 1024
+-	resultPath          = "/cache/dinax-cure-mark-migration-v1-result.txt"
+-	expectedPackagePath = "/cache/dinax-cure-mark-migration-v1.zip"
++	resultPath          = "/cache/dinax-cure-mark-migration-v2-result.txt"
++	expectedPackageName = "dinax-cure-mark-migration-v2.zip"
+ )
+
+ var resultFile *os.File
+@@ -93,8 +93,8 @@
+ 	if _, err := statusFile.Stat(); err != nil {
+ 		fatalf("recovery status fd %d is not open: %v", statusFD, err)
+ 	}
+-	if os.Args[3] != expectedPackagePath {
+-		fatalf("package path %q, expected %q", os.Args[3], expectedPackagePath)
++	if err := validatePackagePath(os.Args[3]); err != nil {
++		fatalf("package path refused: %v", err)
+ 	}
+ 	if runtime.GOOS != "linux" {
+ 		fatalf("unsupported operating system: %s", runtime.GOOS)
+@@ -113,8 +113,8 @@
+ 	if err != nil {
+ 		fatalf("open recovery result: %v", err)
+ 	}
+-	emit("DINAX_CURE_MARK_MIGRATION_V1 START argv_count=%d euid=%d package=%s", len(os.Args), os.Geteuid(), os.Args[3])
+-	uiPrint("Dinax exact-RC8 cure-mark migration v1")
++	emit("DINAX_CURE_MARK_MIGRATION_V2 START argv_count=%d euid=%d package=%s", len(os.Args), os.Geteuid(), os.Args[3])
++	uiPrint("Dinax exact-RC8 cure-mark migration v2")
+ 	if err := validateManifest(exactSpecimen); err != nil {
+ 		fatalf("compiled manifest invalid: %v", err)
+ 	}
+@@ -125,7 +125,7 @@
+ 		fatalf("recovery command line mismatch: %v", err)
+ 	}
+
+-	emit("DINAX_CURE_MARK_MIGRATION_V1 PREFLIGHT")
++	emit("DINAX_CURE_MARK_MIGRATION_V2 PREFLIGHT")
+ 	mutableStates := make(map[string]string, len(targetPayloads))
+ 	for _, spec := range exactSpecimen {
+ 		if target, mutable := targetForPartition(spec.Name); mutable {
+@@ -207,7 +207,7 @@
+ }
+
+ func fatalf(format string, args ...any) {
+-	message := fmt.Sprintf("DINAX_CURE_MARK_MIGRATION_V1 RESULT=REFUSE: "+format, args...)
++	message := fmt.Sprintf("DINAX_CURE_MARK_MIGRATION_V2 RESULT=REFUSE: "+format, args...)
+ 	fmt.Fprintln(os.Stderr, message)
+ 	uiPrint(message)
+ 	if resultFile != nil {
+@@ -587,6 +587,33 @@
+ 	return nil
+ }
+
++func validatePackagePath(packagePath string) error {
++	if !filepath.IsAbs(packagePath) || filepath.Clean(packagePath) != packagePath {
++		return fmt.Errorf("non-canonical absolute path %q", packagePath)
++	}
++	if filepath.Base(packagePath) != expectedPackageName {
++		return fmt.Errorf("basename %q, expected %q", filepath.Base(packagePath), expectedPackageName)
++	}
++	allowedRoots := []string{
++		"/cache",
++		"/data",
++		"/sdcard",
++		"/storage",
++		"/udisk",
++		"/usb",
++		"/mnt/media_rw",
++		"/mnt/udisk",
++		"/mnt/usb",
++	}
++	for _, root := range allowedRoots {
++		if packagePath == filepath.Join(root, expectedPackageName) ||
++			strings.HasPrefix(packagePath, root+"/") {
++			return nil
++		}
++	}
++	return fmt.Errorf("path %q is outside approved recovery media roots", packagePath)
++}
++
+ func validatePayloadManifest(payloads []payloadSpec) error {
+ 	if len(payloads) != 1 {
+ 		return fmt.Errorf("payload count %d, expected 1", len(payloads))

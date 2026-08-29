@@ -1,0 +1,104 @@
+diff --git a/updater-main.go b/updater-main.go
+index c4e3ed2..1c45773 100644
+--- a/updater-main.go
++++ b/updater-main.go
+@@ -19,8 +19,8 @@ import (
+ const (
+ 	byNameRoot          = "/dev/block/platform/soc/f9830000.himciv200.MMC/by-name"
+ 	bufferSize          = 1024 * 1024
+-	resultPath          = "/cache/dinax-cure-final-v13-result.txt"
+-	expectedPackagePath = "/cache/dinax-cure-final-v13.zip"
++	resultPath          = "/cache/dinax-cure-mark-migration-v1-result.txt"
++	expectedPackagePath = "/cache/dinax-cure-mark-migration-v1.zip"
+ )
+
+ var resultFile *os.File
+@@ -56,8 +56,8 @@ var exactSpecimen = []partitionSpec{
+ 	{Name: "dtbo", ByNamePath: byNameRoot + "/dtbo", DevicePath: "/dev/block/mmcblk0p9", Size: 2_097_152, SHA256: "74d884acc799c79900e0271799c323c109028f08c2e0a6938edd2b7b190ef2e5"},
+ 	{Name: "recoverybak", ByNamePath: byNameRoot + "/recoverybak", DevicePath: "/dev/block/mmcblk0p13", Size: 20_971_520, SHA256: "58f7bb7dfcbb9dc1bddd17ddb9dd96bbf769d5651c60e5854e071fce2c3cda25"},
+ 	{Name: "boot", ByNamePath: byNameRoot + "/boot", DevicePath: "/dev/block/mmcblk0p14", Size: 62_914_560, SHA256: "cd7e78d773701f50abe6c46e0e577cbb03447712f68abb8c02c265150245b532"},
+-	{Name: "system", ByNamePath: byNameRoot + "/system", DevicePath: "/dev/block/mmcblk0p17", Size: 1_782_579_200, SHA256: "da683803f2e1037d8f0232b928335dc004dff5a8f73422ac7a84db92a218b917"},
+-	{Name: "vendor", ByNamePath: byNameRoot + "/vendor", DevicePath: "/dev/block/mmcblk0p19", Size: 419_430_400, SHA256: "9d3e00345d99eb163d488cb317a139ba99e95bc0ccfa449c3f8824c3a62164ef"},
++	{Name: "system", ByNamePath: byNameRoot + "/system", DevicePath: "/dev/block/mmcblk0p17", Size: 1_782_579_200, SHA256: "8f31f0f15443af4333f839d43d89f1c67d41b0797451943b0907e96b7e187194"},
++	{Name: "vendor", ByNamePath: byNameRoot + "/vendor", DevicePath: "/dev/block/mmcblk0p19", Size: 419_430_400, SHA256: "ba875b4f16c8a3108fb7930ef59dfbd1f96b582bb43b5c9b197ed984b8d53da6"},
+ }
+
+ var targetPayloads = []payloadSpec{
+@@ -68,17 +68,7 @@ var targetPayloads = []payloadSpec{
+ 			ByNamePath: byNameRoot + "/vendor",
+ 			DevicePath: "/dev/block/mmcblk0p19",
+ 			Size:       419_430_400,
+-			SHA256:     "ba875b4f16c8a3108fb7930ef59dfbd1f96b582bb43b5c9b197ed984b8d53da6",
+-		},
+-	},
+-	{
+-		EntryName: "system.img",
+-		Partition: partitionSpec{
+-			Name:       "system",
+-			ByNamePath: byNameRoot + "/system",
+-			DevicePath: "/dev/block/mmcblk0p17",
+-			Size:       1_782_579_200,
+-			SHA256:     "8f31f0f15443af4333f839d43d89f1c67d41b0797451943b0907e96b7e187194",
++			SHA256:     "b4192759274da7268fd890e9e5b44636fa50bd244da5c0b84a7368783457cb23",
+ 		},
+ 	},
+ }
+@@ -123,8 +113,8 @@ func main() {
+ 	if err != nil {
+ 		fatalf("open recovery result: %v", err)
+ 	}
+-	emit("DINAX_CURE_FINAL_V13 START argv_count=%d euid=%d package=%s", len(os.Args), os.Geteuid(), os.Args[3])
+-	uiPrint("Dinax exact-preimage final lockdown v13")
++	emit("DINAX_CURE_MARK_MIGRATION_V1 START argv_count=%d euid=%d package=%s", len(os.Args), os.Geteuid(), os.Args[3])
++	uiPrint("Dinax exact-RC8 cure-mark migration v1")
+ 	if err := validateManifest(exactSpecimen); err != nil {
+ 		fatalf("compiled manifest invalid: %v", err)
+ 	}
+@@ -135,7 +125,7 @@ func main() {
+ 		fatalf("recovery command line mismatch: %v", err)
+ 	}
+
+-	emit("DINAX_CURE_FINAL_V13 PREFLIGHT")
++	emit("DINAX_CURE_MARK_MIGRATION_V1 PREFLIGHT")
+ 	mutableStates := make(map[string]string, len(targetPayloads))
+ 	for _, spec := range exactSpecimen {
+ 		if target, mutable := targetForPartition(spec.Name); mutable {
+@@ -167,7 +157,7 @@ func main() {
+ 		fatalf("open signed cure package: %v", err)
+ 	}
+ 	defer packageFile.Close()
+-	uiPrint("Verifying complete hardened system and vendor payloads before any write")
++	uiPrint("Verifying complete cure-mark vendor payload before any write")
+ 	for _, target := range targetPayloads {
+ 		if err := verifyPayload(payloads[target.EntryName], target); err != nil {
+ 			fatalf("%s payload refused: %v", target.Partition.Name, err)
+@@ -211,13 +201,13 @@ func main() {
+ 		fatalf("close cache result: %v", err)
+ 	}
+ 	resultFile = nil
+-	uiPrint("FINAL LOCKDOWN PASS: hardened system and vendor written and read back exactly")
++	uiPrint("CURE MARK PASS: vendor written and read back exactly")
+ 	_ = statusFile.Close()
+ 	statusFile = nil
+ }
+
+ func fatalf(format string, args ...any) {
+-	message := fmt.Sprintf("DINAX_CURE_FINAL_V13 RESULT=REFUSE: "+format, args...)
++	message := fmt.Sprintf("DINAX_CURE_MARK_MIGRATION_V1 RESULT=REFUSE: "+format, args...)
+ 	fmt.Fprintln(os.Stderr, message)
+ 	uiPrint(message)
+ 	if resultFile != nil {
+@@ -598,10 +588,10 @@ func validateManifest(specs []partitionSpec) error {
+ }
+
+ func validatePayloadManifest(payloads []payloadSpec) error {
+-	if len(payloads) != 2 {
+-		return fmt.Errorf("payload count %d, expected 2", len(payloads))
++	if len(payloads) != 1 {
++		return fmt.Errorf("payload count %d, expected 1", len(payloads))
+ 	}
+-	expectedOrder := []string{"vendor", "system"}
++	expectedOrder := []string{"vendor"}
+ 	seenEntries := make(map[string]struct{}, len(payloads))
+ 	partitions := make([]partitionSpec, 0, len(payloads))
+ 	for index, payload := range payloads {

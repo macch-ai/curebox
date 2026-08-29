@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "bundleId": "dinax-hi3798mv310-exact-specimen-v13-rc8",
+  "classification": "remediated-with-residual-risk",
+  "scope": "One verified Dinax Link ON-TV Plus 4K specimen with the pinned hi3798mv310/bigfish identity; not a brand-wide compatibility claim.",
+  "package": {
+    "file": "dinax-cure-final-v13-rc8-signed.zip",
+    "bytes": 631341128,
+    "sha256": "6d355672c1d97acae956571f32f54e47365d1203dcecfdad122c0624a2374ee5",
+    "androidWholeFileCmsSignerSha256": "A40DA80A59D170CAA950CF15C18C454D47A39B26989D8B640ECD745BA71BF5DC",
+    "zipEntryCount": 5
+  },
+  "payloads": {
+    "META-INF/com/google/android/update-binary": "eb64dfbaf7aed7d9516e4a41ba9b90b5016f6f685c2f3fbc1af4651f67083296",
+    "vendor.img": "ba875b4f16c8a3108fb7930ef59dfbd1f96b582bb43b5c9b197ed984b8d53da6",
+    "system.img": "8f31f0f15443af4333f839d43d89f1c67d41b0797451943b0907e96b7e187194"
+  },
+  "liveAcceptance": {
+    "date": "2026-08-28",
+    "recoveryJournalFinalLine": "RESULT=PASS",
+    "launcherApkSha256": "05dd9c15c54f363de54858407c99b4653e274739da98a9d21d73879845e9727b",
+    "evidence": "../../docs/evidence/dinax-final-v13-rc8-live-validation.md"
+  },
+  "distribution": {
+    "ordinaryGit": false,
+    "reason": "The ZIP is 631 MB. Publish it through Git LFS or a signed release artifact store and verify this manifest before use."
+  }
+}

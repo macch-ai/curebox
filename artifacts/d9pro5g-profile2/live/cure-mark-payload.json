@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "dinax-d9pro5g-profile2-live-v1-20260828",
+  "product": "curebox",
+  "bundleId": "dinax-d9pro5g-profile2-live-v1",
+  "result": "PASS",
+  "classification": "remediated-with-residual-risk",
+  "completedAt": "2026-08-28T17:45:00-03:00",
+  "target": {
+    "hardware": "bigfish",
+    "systemSha256": "a30c70f16446168b26c207602184bc3fdf30bbe0d5ed6e11aac62b32b1489700",
+    "vendorSha256": "562a5c2f423a351f78b057ec990cb62f40ffa45a4effe6b3ed2561ee8589e525",
+    "launcherSha256": "db9d535ccc3eb6ff4f98419ddd357900be2ff9cc8c4eda3c01799cc3c1df8fa5"
+  },
+  "evidence": {
+    "recoveryJournalFinalLine": "RESULT=PASS"
+  }
+}

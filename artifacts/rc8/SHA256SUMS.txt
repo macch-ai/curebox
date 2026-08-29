@@ -1,0 +1,18 @@
+6d355672c1d97acae956571f32f54e47365d1203dcecfdad122c0624a2374ee5  dinax-cure-final-v13-rc8-signed.zip
+
+# Expected payload hashes inside dinax-cure-final-v13-rc8-signed.zip
+eb64dfbaf7aed7d9516e4a41ba9b90b5016f6f685c2f3fbc1af4651f67083296  META-INF/com/google/android/update-binary
+ba875b4f16c8a3108fb7930ef59dfbd1f96b582bb43b5c9b197ed984b8d53da6  vendor.img
+8f31f0f15443af4333f839d43d89f1c67d41b0797451943b0907e96b7e187194  system.img
+
+77312b48482ee1163ae4b46f52aaec5a6db4b840f2949f158f34be5c25420909  dinax-cure-mark-migration-v1-signed.zip
+
+# Expected payload hashes inside dinax-cure-mark-migration-v1-signed.zip
+f3033f780551e916cf59f689449419e4665229e417ba21c19ba20a8b77c7d19f  META-INF/com/google/android/update-binary
+b4192759274da7268fd890e9e5b44636fa50bd244da5c0b84a7368783457cb23  vendor.img
+
+5ec36874b18c9ccba361ea13a2ab8dacde56e5c808a018a8437ecdfe67f0b70d  dinax-cure-mark-migration-v2-signed.zip
+
+# Expected payload hashes inside dinax-cure-mark-migration-v2-signed.zip
+bbcebefca93dd2359fdcdc0eba0310f2ffddec6663433e84b692b88407a3dfe5  META-INF/com/google/android/update-binary
+b4192759274da7268fd890e9e5b44636fa50bd244da5c0b84a7368783457cb23  vendor.img

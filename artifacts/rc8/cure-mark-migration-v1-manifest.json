@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "bundleId": "dinax-hi3798mv310-exact-rc8-cure-mark-migration-v1",
+  "scope": "Only the single verified Dinax exact specimen already running the pinned RC8 system and vendor hashes.",
+  "source": {
+    "systemSha256": "8f31f0f15443af4333f839d43d89f1c67d41b0797451943b0907e96b7e187194",
+    "vendorSha256": "ba875b4f16c8a3108fb7930ef59dfbd1f96b582bb43b5c9b197ed984b8d53da6"
+  },
+  "target": {
+    "systemSha256": "8f31f0f15443af4333f839d43d89f1c67d41b0797451943b0907e96b7e187194",
+    "vendorSha256": "b4192759274da7268fd890e9e5b44636fa50bd244da5c0b84a7368783457cb23"
+  },
+  "package": {
+    "file": "dinax-cure-mark-migration-v1-signed.zip",
+    "bytes": 68100038,
+    "sha256": "77312b48482ee1163ae4b46f52aaec5a6db4b840f2949f158f34be5c25420909",
+    "androidWholeFileCmsSignerSha256": "A40DA80A59D170CAA950CF15C18C454D47A39B26989D8B640ECD745BA71BF5DC",
+    "zipEntryCount": 4
+  },
+  "payloads": {
+    "META-INF/com/google/android/update-binary": "f3033f780551e916cf59f689449419e4665229e417ba21c19ba20a8b77c7d19f",
+    "vendor.img": "b4192759274da7268fd890e9e5b44636fa50bd244da5c0b84a7368783457cb23"
+  },
+  "offlineValidation": {
+    "deterministicImageBuild": true,
+    "deterministicUpdaterBuild": true,
+    "deterministicSignedPackage": true,
+    "filesystemCheck": "PASS",
+    "wholeFileCmsVerification": "PASS",
+    "tamperNegativeControl": "PASS",
+    "updaterTests": "PASS"
+  },
+  "runtimeSmokeOnExactSpecimen": true,
+  "installedOnExactSpecimen": false
+}

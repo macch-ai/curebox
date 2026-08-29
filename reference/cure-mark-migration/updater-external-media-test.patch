@@ -1,0 +1,84 @@
+--- a/main_test.go
++++ b/main_test.go
+@@ -222,16 +222,16 @@
+ 	if err := validatePayloadManifest(targetPayloads); err != nil {
+ 		t.Fatalf("compiled payload manifest invalid: %v", err)
+ 	}
+-	if targetPayloads[0].Partition.Name != "vendor" || targetPayloads[1].Partition.Name != "system" {
++	if len(targetPayloads) != 1 || targetPayloads[0].Partition.Name != "vendor" {
+ 		t.Fatalf("unsafe write order: %#v", targetPayloads)
+ 	}
+ }
+
+-func TestPayloadManifestRejectsSystemFirst(t *testing.T) {
++func TestPayloadManifestRejectsExtraPayload(t *testing.T) {
+ 	changed := append([]payloadSpec(nil), targetPayloads...)
+-	changed[0], changed[1] = changed[1], changed[0]
+-	if err := validatePayloadManifest(changed); err == nil || !strings.Contains(err.Error(), "expected") {
+-		t.Fatalf("expected write-order refusal, got %v", err)
++	changed = append(changed, changed[0])
++	if err := validatePayloadManifest(changed); err == nil || !strings.Contains(err.Error(), "payload count") {
++		t.Fatalf("expected payload-count refusal, got %v", err)
+ 	}
+ }
+
+@@ -248,7 +248,7 @@
+ 	if err != nil {
+ 		t.Fatalf("valid archive shape refused: %v", err)
+ 	}
+-	if len(payloads) != 2 || payloads["vendor.img"] == nil || payloads["system.img"] == nil {
++	if len(payloads) != 1 || payloads["vendor.img"] == nil {
+ 		t.Fatalf("wrong payload selection: %#v", payloads)
+ 	}
+ }
+@@ -282,9 +282,50 @@
+ 	entries = entries[:len(entries)-1]
+ 	if _, err := selectPayloadEntries(entries); err == nil || !strings.Contains(err.Error(), "missing ZIP entry") {
+ 		t.Fatalf("expected missing-entry refusal, got %v", err)
++	}
++}
++
++func TestValidatePackagePathAllowsApprovedRecoveryMedia(t *testing.T) {
++	approved := []string{
++		"/cache/" + expectedPackageName,
++		"/storage/sda1/" + expectedPackageName,
++		"/mnt/media_rw/sda1/" + expectedPackageName,
++		"/udisk/" + expectedPackageName,
+ 	}
++	for _, packagePath := range approved {
++		if err := validatePackagePath(packagePath); err != nil {
++			t.Errorf("approved path %q refused: %v", packagePath, err)
++		}
++	}
+ }
+
++func TestValidatePackagePathRejectsUnsafePaths(t *testing.T) {
++	refused := []string{
++		"dinax-cure-mark-migration-v2.zip",
++		"/storage/sda1/../" + expectedPackageName,
++		"/storage/sda1/wrong-name.zip",
++		"/system/" + expectedPackageName,
++		"/mnt/media_rwish/" + expectedPackageName,
++	}
++	for _, packagePath := range refused {
++		if err := validatePackagePath(packagePath); err == nil {
++			t.Errorf("unsafe path %q accepted", packagePath)
++		}
++	}
++}
++
++func TestValidatePackagePathRejectsPrefixCollision(t *testing.T) {
++	for _, packagePath := range []string{
++		"/cache-evil/" + expectedPackageName,
++		"/storage-evil/" + expectedPackageName,
++		"/mnt/media_rw-evil/" + expectedPackageName,
++	} {
++		if err := validatePackagePath(packagePath); err == nil {
++			t.Errorf("prefix collision %q accepted", packagePath)
++		}
++	}
++}
++
+ func TestManifestRejectsDuplicateDevice(t *testing.T) {
+ 	duplicate := append([]partitionSpec(nil), exactSpecimen...)
+ 	duplicate[1].DevicePath = duplicate[0].DevicePath

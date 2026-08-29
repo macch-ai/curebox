@@ -1,0 +1,37 @@
+--- a/main_test.go
++++ b/main_test.go
+@@ -322,6 +322,34 @@
+ 	} {
+ 		if err := validatePackagePath(packagePath); err == nil {
+ 			t.Errorf("prefix collision %q accepted", packagePath)
++		}
++	}
++}
++
++func TestPackageOwnershipAllowsRootOnApprovedMedia(t *testing.T) {
++	if !packageOwnershipAllowed("/storage/sda1/"+expectedPackageName, 0, 0, 1) {
++		t.Fatal("root-owned external-media package refused")
++	}
++}
++
++func TestPackageOwnershipAllowsSystemOnlyAtExactCachePath(t *testing.T) {
++	cachePath := "/cache/" + expectedPackageName
++	if !packageOwnershipAllowed(cachePath, 1000, 1000, 1) {
++		t.Fatal("system-owned exact-cache package refused")
++	}
++	refused := []struct {
++		path     string
++		uid, gid uint32
++		nlink    uint64
++	}{
++		{"/storage/sda1/" + expectedPackageName, 1000, 1000, 1},
++		{cachePath, 1000, 0, 1},
++		{cachePath, 0, 1000, 1},
++		{cachePath, 1000, 1000, 2},
++	}
++	for _, test := range refused {
++		if packageOwnershipAllowed(test.path, test.uid, test.gid, test.nlink) {
++			t.Errorf("unsafe ownership accepted: %#v", test)
+ 		}
+ 	}
+ }

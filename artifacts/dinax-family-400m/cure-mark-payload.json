@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "dinax-hi3798mv310-family-400m-v1-20260828",
+  "product": "curebox",
+  "bundleId": "dinax-hi3798mv310-family-400m-v1",
+  "result": "PASS",
+  "classification": "remediated-with-residual-risk",
+  "completedAt": "2026-08-28T20:08:00-03:00",
+  "target": {
+    "hardware": "bigfish",
+    "systemSha256": "8f31f0f15443af4333f839d43d89f1c67d41b0797451943b0907e96b7e187194",
+    "vendorSha256": "ba875b4f16c8a3108fb7930ef59dfbd1f96b582bb43b5c9b197ed984b8d53da6",
+    "launcherSha256": "05dd9c15c54f363de54858407c99b4653e274739da98a9d21d73879845e9727b"
+  },
+  "evidence": {
+    "recoveryJournalFinalLine": "RESULT=PASS"
+  }
+}

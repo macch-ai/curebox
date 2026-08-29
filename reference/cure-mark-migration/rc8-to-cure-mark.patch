@@ -1,0 +1,104 @@
+diff --git a/dinax-maintenance.sh b/dinax-maintenance.sh
+--- a/dinax-maintenance.sh
++++ b/dinax-maintenance.sh
+@@ -11,6 +11,7 @@
+ TOKEN_NAME=".DINAX-CURE-MAINTENANCE"
+ EXPECTED_TOKEN="__PROVISION_AT_SIGNED_IMAGE_BUILD__"
+ ADB_PORT="3222"
++MARK_PORT="3232"
+ MAINTENANCE_INTERFACE="eth0"
+ MAINTENANCE_CLIENT="192.168.77.3/32"
+ IPTABLES="/system/bin/iptables"
+@@ -74,6 +75,30 @@ install_firewall_rules() {
+     return 0
+ }
+
++install_mark_firewall_rules() {
++    while "${IPTABLES}" -w -C INPUT -i "${MAINTENANCE_INTERFACE}" \
++        -s "${MAINTENANCE_CLIENT}" -p tcp --dport "${MARK_PORT}" \
++        -j ACCEPT 2>/dev/null; do
++        "${IPTABLES}" -w -D INPUT -i "${MAINTENANCE_INTERFACE}" \
++            -s "${MAINTENANCE_CLIENT}" -p tcp --dport "${MARK_PORT}" \
++            -j ACCEPT || return 1
++    done
++    while "${IPTABLES}" -w -C INPUT -p tcp --dport "${MARK_PORT}" \
++        -j DROP 2>/dev/null; do
++        "${IPTABLES}" -w -D INPUT -p tcp --dport "${MARK_PORT}" \
++            -j DROP || return 1
++    done
++    "${IPTABLES}" -w -I INPUT 1 -p tcp --dport "${MARK_PORT}" -j DROP || return 1
++    "${IPTABLES}" -w -I INPUT 1 -i "${MAINTENANCE_INTERFACE}" \
++        -s "${MAINTENANCE_CLIENT}" -p tcp --dport "${MARK_PORT}" \
++        -j ACCEPT || return 1
++    "${IPTABLES}" -w -C INPUT -i "${MAINTENANCE_INTERFACE}" \
++        -s "${MAINTENANCE_CLIENT}" -p tcp --dport "${MARK_PORT}" \
++        -j ACCEPT >/dev/null 2>&1 || return 1
++    "${IPTABLES}" -w -C INPUT -p tcp --dport "${MARK_PORT}" \
++        -j DROP >/dev/null 2>&1 || return 1
++}
++
+ disable_maintenance() {
+     # Close adbd before removing the firewall so there is no exposed interval.
+     "${SETPROP}" service.adb.tcp.port -1
+@@ -98,6 +123,11 @@ enable_maintenance() {
+
+ last_state="unknown"
+ result_published="no"
++if install_mark_firewall_rules; then
++    "${SETPROP}" vendor.curebox.mark active
++else
++    "${SETPROP}" vendor.curebox.mark firewall-failed
++fi
+ while true; do
+     if [ "${result_published}" != "yes" ] && publish_recovery_result; then
+         result_published="yes"
+diff --git a/vendor-init.bigfish.rc b/vendor-init.bigfish.rc
+--- a/vendor-init.bigfish.rc
++++ b/vendor-init.bigfish.rc
+@@ -163,6 +163,10 @@ on property:sys.boot_completed=1
+     # Cure Station: physical USB token gates authenticated Ethernet ADB.
+     start vendor.dinax-maintenance
+
++on property:vendor.curebox.mark=active
++    # Firewall is installed before the read-only publisher can start.
++    start vendor.curebox-mark
++
+ # add by psqiu
+ #service lz_plug /system/bin/lz_plug
+ #      class main
+@@ -184,6 +188,13 @@ service vendor.dinax-maintenance /vendor/bin/sh /vendor/etc/dinax-maintenance.sh
+     onrestart setprop service.adb.tcp.port -1
+     onrestart restart adbd
+
++service vendor.curebox-mark /vendor/bin/curebox-mark-server
++    class late_start
++    user root
++    group root inet
++    seclabel u:r:vendor_init:s0
++    disabled
++
+ # set the system date and time
+ service vendor.busybox-date /vendor/bin/busybox  "date" "2017.01.01-00:00:00"
+     user system
+diff --git a/final-vendor-debugfs.cmd b/final-vendor-debugfs.cmd
+--- a/final-vendor-debugfs.cmd
++++ b/final-vendor-debugfs.cmd
+@@ -10,3 +10,13 @@
+ set_inode_field /etc/dinax-maintenance.sh uid 0
+ set_inode_field /etc/dinax-maintenance.sh gid 0
+ ea_set -f work/dinax_forensics/patch_payload/vendor_configs_file.selinux /etc/dinax-maintenance.sh security.selinux
++mkdir /etc/curebox
++set_inode_field /etc/curebox mode 040755
++set_inode_field /etc/curebox uid 0
++set_inode_field /etc/curebox gid 0
++ea_set -f work/dinax_forensics/patch_payload/vendor_configs_file.selinux /etc/curebox security.selinux
++write work/dinax_forensics/patch_payload/final/cure-mark.json /etc/curebox/receipt.json
++set_inode_field /etc/curebox/receipt.json mode 0100444
++set_inode_field /etc/curebox/receipt.json uid 0
++set_inode_field /etc/curebox/receipt.json gid 0
++ea_set -f work/dinax_forensics/patch_payload/vendor_configs_file.selinux /etc/curebox/receipt.json security.selinux
++write work/dinax_forensics/patch_payload/final/curebox-mark-server /bin/curebox-mark-server
++set_inode_field /bin/curebox-mark-server mode 0100755
++set_inode_field /bin/curebox-mark-server uid 0
++set_inode_field /bin/curebox-mark-server gid 0
++ea_set -f work/dinax_forensics/patch_payload/vendor_toolbox_exec.selinux /bin/curebox-mark-server security.selinux

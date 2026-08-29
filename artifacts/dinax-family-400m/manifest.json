@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "profileId": "dinax-hi3798mv310-family-400m-v1",
+  "scope": "Dinax/bigfish units with the canonical 1700M system and 400M vendor geometry; source fingerprints and preserved boot-chain hashes are audit evidence, not equality gates.",
+  "policy": {
+    "required": ["bigfish hardware", "TVBOX model", "7650410496-byte flash", "canonical by-name mapping", "exact partition sizes", "isolated LAN", "factory root transport"],
+    "preserved": ["fastboot", "bootargs", "bootargsbak", "recovery", "deviceinfo", "dtbo", "recoverybak", "boot", "misc"],
+    "replaced": ["system", "vendor"]
+  },
+  "package": {
+    "file": "dinax-cure-family-400m-v1-signed.zip",
+    "bytes": 633649827,
+    "sha256": "8fcbf52207a9c63bccde68a1a8f5e98c9db9bf38ff8c57d8ff02cbb4d86b9979",
+    "androidWholeFileCmsSignerSha256": "A40DA80A59D170CAA950CF15C18C454D47A39B26989D8B640ECD745BA71BF5DC",
+    "updaterSha256": "714cd3090e53b27fd68cd546b5b03377158b92d7c52bce86d749bd3b9cf1ec59"
+  },
+  "target": {
+    "systemSha256": "8f31f0f15443af4333f839d43d89f1c67d41b0797451943b0907e96b7e187194",
+    "vendorSha256": "ee552c155d8ee64216a92ccef8d186aa6ed1e4d21e4d63cc5e1d30ebbf2bee3d",
+    "passiveSignedReceipt": true,
+    "receiptId": "dinax-hi3798mv310-family-400m-v1-20260828",
+    "receiptSha256": "2b0e815385efe2434fc477a9a483aa24b7375462639aba822a238e9e524c1d19",
+    "publisherSha256": "57a0c21b6e81c8b50d5602bcbcaefd5f533e12d7b1f4030a0267820fe28e2100",
+    "maintenancePolicySha256": "68abc3cad07a897a401d5f596d4dadbbde489101f80b29d164867a352853572d",
+    "networkAdbAfterCure": false
+  },
+  "validation": {
+    "goVersion": "1.24.13",
+    "publisherGoVersion": "1.24.13",
+    "factoryResetSurvivableMark": true,
+    "updaterTests": "PASS",
+    "deterministicUpdaterBuild": true,
+    "deterministicPublisherBuild": true,
+    "deterministicVendorBuild": true,
+    "zipIntegrity": "PASS",
+    "wholeFileCmsVerification": "PASS",
+    "tamperNegativeControl": "PASS",
+    "publicMaintenanceCredentialAbsent": true
+  }
+}
