@@ -639,6 +639,11 @@ add rule inet {names.nft_table} postrouting iifname \"{names.host_veth}\" oifnam
         capture_directory.mkdir(exist_ok=True)
         process = self.runner.popen([
             self._tool("ip"), "netns", "exec", names.namespace, self._tool("tcpdump"),
+            # tcpdump's compiled-in privilege drop cannot reopen a rotated
+            # savefile beneath the root-owned evidence tree.  Keep the capture
+            # process root inside the run namespace; systemd and the namespace
+            # remain the outer containment boundaries.
+            "-Z", "root",
             "-i", config.box_interface, "-n", "-U", "-s", str(config.capture.snap_length),
             "-G", str(config.capture.segment_seconds),
             "-w", str(capture_directory / "segment-%Y%m%dT%H%M%SZ.pcap"),

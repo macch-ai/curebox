@@ -1,6 +1,7 @@
 [Unit]
 Description=Generic Linux CureBox soak station
-After=network.target
+Wants=network-online.target
+After=network-online.target
 Before=shutdown.target
 
 [Service]

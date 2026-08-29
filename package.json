@@ -1,7 +1,7 @@
 {
   "name": "curebox-patcher",
   "productName": "Macch - CureBox",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Aplicación segura para eliminar vulnerabilidades de TV boxes",
   "main": ".vite/build/main.js",
   "private": true,

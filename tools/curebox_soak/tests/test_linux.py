@@ -2,8 +2,10 @@ from __future__ import annotations
 
 import hashlib
 import json
+import tempfile
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
 from unittest.mock import patch
 
 from tools.curebox_soak.linux import BOX_NETWORK, LinuxStationAdapter, LinuxStationError, RuntimeNames
@@ -65,7 +67,22 @@ class LinuxAdapterTest(unittest.TestCase):
     def test_systemd_adapter_wraps_the_same_foreground_interface(self) -> None:
         unit = (ROOT / "tools/curebox_soak/systemd/curebox-soak.service").read_text()
         self.assertIn("ExecStart=/usr/local/bin/curebox-soak start --config", unit)
+        self.assertIn("After=network-online.target", unit)
         self.assertIn("Restart=no", unit)
+
+    def test_capture_rotation_keeps_tcpdump_able_to_open_segments(self) -> None:
+        raw = json.loads((ROOT / "tools/curebox_soak/config.example.json").read_text())
+        raw.update({"boxInterface": "box0", "uplinkInterface": "wan0"})
+        config = SoakConfig.from_dict(raw)
+        adapter = LinuxStationAdapter(ROOT)
+        process = SimpleNamespace(poll=lambda: None)
+        with tempfile.TemporaryDirectory() as directory, \
+                patch.object(adapter, "_tool", side_effect=lambda name: f"/usr/bin/{name}"), \
+                patch.object(adapter.runner, "popen", return_value=process) as popen, \
+                patch("tools.curebox_soak.linux.time.sleep"):
+            adapter._start_capture(config, RuntimeNames.for_run("capture-rotation-test"), Path(directory))
+        arguments = popen.call_args.args[0]
+        self.assertEqual(arguments[arguments.index("-Z"):arguments.index("-Z") + 2], ["-Z", "root"])
 
     def test_enrollment_retries_receipt_fetch_after_dhcp(self) -> None:
         adapter = LinuxStationAdapter(ROOT)
