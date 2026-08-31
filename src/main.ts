@@ -1,9 +1,9 @@
-import { app, BrowserWindow, ipcMain } from 'electron';
+import { app, BrowserWindow, ipcMain, type IpcMainInvokeEvent } from 'electron';
 import { execFile } from 'node:child_process';
 import path from 'node:path';
 import { promisify } from 'node:util';
 import started from 'electron-squirrel-startup';
-import type { DeviceCandidate, ScanProgress, ScanResult, StationStatus } from './shared/contracts';
+import type { DeviceCandidate, DiscoveredCureMark, ScanProgress, ScanResult, StationStatus } from './shared/contracts';
 import { TRUSTED_CURE_MARK_KEYS } from './engine/trusted-cure-mark-keys';
 import { discoverCureMarks } from './adapters/cure-mark-discovery';
 import { adbExecutable } from './adapters/adb-executable';
@@ -45,6 +45,13 @@ const isTrustedSender = (url: string): boolean => {
     return url.startsWith(MAIN_WINDOW_VITE_DEV_SERVER_URL);
   }
   return url.startsWith('file://');
+};
+
+// A missing senderFrame (e.g. the frame was already torn down) is a refusal, not a crash.
+const assertTrustedSender = (event: IpcMainInvokeEvent): void => {
+  if (!event.senderFrame || !isTrustedSender(event.senderFrame.url)) {
+    throw new Error('Origen IPC no confiable');
+  }
 };
 
 const runAdb = async (args: string[], timeout = ADB_TIMEOUT_MS): Promise<string> => {
@@ -107,80 +114,102 @@ const parseDevices = (output: string): DeviceCandidate[] =>
     })
     .filter((device) => device.state !== 'offline');
 
-const getStationStatus = async (): Promise<StationStatus> => {
-  const lanBootstrapStatus = await lanBootstrap.status();
-  let adbStatus: StationStatus['adb'];
-  let devices: DeviceCandidate[] = [];
+const probeAdb = async (): Promise<{ adbStatus: StationStatus['adb']; devices: DeviceCandidate[] }> => {
   try {
     const version = await runAdb(['version']);
-    adbStatus = { available: true, version: version.split('\n')[0] };
-    devices = parseDevices(await runAdb(['devices', '-l']));
+    const devices = parseDevices(await runAdb(['devices', '-l']));
+    return { adbStatus: { available: true, version: version.split('\n')[0] }, devices };
   } catch (error) {
-    adbStatus = {
-      available: false,
-      error: error instanceof Error ? error.message : String(error),
+    return {
+      adbStatus: { available: false, error: error instanceof Error ? error.message : String(error) },
+      devices: [],
     };
   }
+};
 
+type LanAdbDiscovery = {
+  adbStatus: StationStatus['adb'];
+  devices: DeviceCandidate[];
+  lanAdbSerial: string | null;
+  curedDevices: DiscoveredCureMark[];
+};
+
+// Tries the LAN relays only when USB/LAN cure-mark discovery already came up empty.
+const discoverLanAdbDevice = async (adbStatus: StationStatus['adb']): Promise<LanAdbDiscovery> => {
+  const endpoints = await Promise.all(lanAdbRelays.map(async ({ relay }) => {
+    try {
+      const endpoint = await relay.ensure();
+      await tryAdb(['connect', endpoint], 1_500);
+      return endpoint;
+    } catch {
+      return null;
+    }
+  }));
+  try {
+    let devices = parseDevices(await runAdb(['devices', '-l']));
+    const endpointCandidates = endpoints
+      .filter((endpoint): endpoint is string => endpoint !== null)
+      .map((endpoint) => devices.find((device) => device.serial === endpoint))
+      .filter((device): device is DeviceCandidate => device !== undefined);
+    const preferred = endpointCandidates.find((device) => device.state === 'device')
+      || endpointCandidates.find((device) => device.state === 'unauthorized');
+    const lanAdbSerial = preferred?.serial || null;
+    const relayEndpoints = new Set(endpoints.filter((endpoint): endpoint is string => endpoint !== null));
+    devices = devices.filter((device) => !relayEndpoints.has(device.serial) || device.serial === lanAdbSerial);
+    const curedDevices = await discoverCureMarks(devices, shell, TRUSTED_CURE_MARK_KEYS);
+    return { adbStatus, devices, lanAdbSerial, curedDevices };
+  } catch (error) {
+    return {
+      adbStatus: { available: false, error: error instanceof Error ? error.message : String(error) },
+      devices: [],
+      lanAdbSerial: null,
+      curedDevices: [],
+    };
+  }
+};
+
+const resolveLanState = (
+  devices: DeviceCandidate[],
+  lanAdbSerial: string | null,
+): StationStatus['lan']['state'] => {
+  const lanCandidate = lanAdbSerial ? devices.find((device) => device.serial === lanAdbSerial) : undefined;
+  if (lanCandidate?.state === 'device') return 'CONNECTED';
+  if (lanCandidate?.state === 'unauthorized') return 'UNAUTHORIZED';
+  return 'MAINTENANCE_CLOSED';
+};
+
+const mergeLanBootstrapStatus = (
+  lanBootstrapStatus: StationStatus['lanBootstrap'],
+  lanState: StationStatus['lan']['state'],
+): StationStatus['lanBootstrap'] =>
+  lanState === 'CONNECTED' && lanBootstrapStatus.state === 'RUNNING'
+    ? { ...lanBootstrapStatus, state: 'LEASED', detail: 'Red aislada lista y TV box conectada.' }
+    : lanBootstrapStatus;
+
+const describeLanEndpoint = (lanAdbSerial: string | null): string =>
+  lanAdbSerial
+    ? `192.168.77.2:${lanAdbRelays.find(({ relay }) => relay.endpoint === lanAdbSerial)?.remotePort || '—'}`
+    : '192.168.77.2:3222/5555';
+
+const getStationStatus = async (): Promise<StationStatus> => {
+  const lanBootstrapStatus = await lanBootstrap.status();
+  let { adbStatus, devices } = await probeAdb();
   let curedDevices = await discoverCureMarks(devices, shell, TRUSTED_CURE_MARK_KEYS);
   let lanAdbSerial: string | null = null;
+
   if (curedDevices.length === 0 && adbStatus.available) {
-    const endpoints = await Promise.all(lanAdbRelays.map(async ({ relay }) => {
-      try {
-        const endpoint = await relay.ensure();
-        await tryAdb(['connect', endpoint], 1_500);
-        return endpoint;
-      } catch {
-        return null;
-      }
-    }));
-    try {
-      devices = parseDevices(await runAdb(['devices', '-l']));
-      const endpointCandidates = endpoints
-        .filter((endpoint): endpoint is string => endpoint !== null)
-        .map((endpoint) => devices.find((device) => device.serial === endpoint))
-        .filter((device): device is DeviceCandidate => device !== undefined);
-      const preferred = endpointCandidates.find((device) => device.state === 'device')
-        || endpointCandidates.find((device) => device.state === 'unauthorized');
-      lanAdbSerial = preferred?.serial || null;
-      const relayEndpoints = new Set(endpoints.filter((endpoint): endpoint is string => endpoint !== null));
-      devices = devices.filter((device) => !relayEndpoints.has(device.serial) || device.serial === lanAdbSerial);
-      curedDevices = await discoverCureMarks(devices, shell, TRUSTED_CURE_MARK_KEYS);
-    } catch (error) {
-      adbStatus = {
-        available: false,
-        error: error instanceof Error ? error.message : String(error),
-      };
-      devices = [];
-    }
+    ({ adbStatus, devices, lanAdbSerial, curedDevices } = await discoverLanAdbDevice(adbStatus));
   }
-  const lanCandidate = lanAdbSerial
-    ? devices.find((device) => device.serial === lanAdbSerial)
-    : undefined;
-  const lanState = lanCandidate?.state === 'device'
-    ? 'CONNECTED'
-    : lanCandidate?.state === 'unauthorized'
-      ? 'UNAUTHORIZED'
-      : 'MAINTENANCE_CLOSED';
-  const effectiveLanBootstrapStatus = lanState === 'CONNECTED' && lanBootstrapStatus.state === 'RUNNING'
-    ? {
-      ...lanBootstrapStatus,
-      state: 'LEASED' as const,
-      detail: 'Red aislada lista y TV box conectada.',
-    }
-    : lanBootstrapStatus;
+
+  const lanState = resolveLanState(devices, lanAdbSerial);
+
   return {
     platform: process.platform,
     adb: adbStatus,
     devices,
     curedDevices,
-    lanBootstrap: effectiveLanBootstrapStatus,
-    lan: {
-      endpoint: lanAdbSerial
-        ? `192.168.77.2:${lanAdbRelays.find(({ relay }) => relay.endpoint === lanAdbSerial)?.remotePort || '—'}`
-        : '192.168.77.2:3222/5555',
-      state: lanState,
-    },
+    lanBootstrap: mergeLanBootstrapStatus(lanBootstrapStatus, lanState),
+    lan: { endpoint: describeLanEndpoint(lanAdbSerial), state: lanState },
   };
 };
 
@@ -212,6 +241,7 @@ const inspectCandidate = async (
     if (!cureEngine) throw new Error('El motor de reparación todavía no está listo');
     return await cureEngine.inspect(serial, reportProgress);
   } catch (error) {
+    console.error('inspectCandidate failed', serial, error);
     return {
       serial,
       verdict: 'REFUSE',
@@ -223,15 +253,15 @@ const inspectCandidate = async (
 
 const registerIpc = (): void => {
   ipcMain.handle('station:status', async (event) => {
-    if (!isTrustedSender(event.senderFrame.url)) throw new Error('Origen IPC no confiable');
+    assertTrustedSender(event);
     return getStationStatus();
   });
   ipcMain.handle('station:prepare-lan', async (event) => {
-    if (!isTrustedSender(event.senderFrame.url)) throw new Error('Origen IPC no confiable');
+    assertTrustedSender(event);
     return lanBootstrap.prepare();
   });
   ipcMain.handle('station:scan', async (event, serial: unknown) => {
-    if (!isTrustedSender(event.senderFrame.url)) throw new Error('Origen IPC no confiable');
+    assertTrustedSender(event);
     if (typeof serial !== 'string' || serial.length < 1 || serial.length > 255) {
       throw new Error('Número de serie inválido');
     }
@@ -240,7 +270,7 @@ const registerIpc = (): void => {
     });
   });
   ipcMain.handle('station:start-cure', async (event, serial: unknown) => {
-    if (!isTrustedSender(event.senderFrame.url)) throw new Error('Origen IPC no confiable');
+    assertTrustedSender(event);
     if (typeof serial !== 'string' || serial.length < 1 || serial.length > 255) {
       throw new Error('Número de serie inválido');
     }
@@ -248,7 +278,7 @@ const registerIpc = (): void => {
     return cureEngine.start(serial);
   });
   ipcMain.handle('station:cure-status', async (event, jobId: unknown) => {
-    if (!isTrustedSender(event.senderFrame.url)) throw new Error('Origen IPC no confiable');
+    assertTrustedSender(event);
     if (typeof jobId !== 'string') throw new Error('Identificador de trabajo inválido');
     if (!cureEngine) throw new Error('El motor de reparación todavía no está listo');
     return cureEngine.status(jobId);

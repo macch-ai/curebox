@@ -467,7 +467,7 @@ if (window.curebox) {
       appendLog(status.detail);
     })
     .finally(() => refreshStation(true));
-  window.setInterval(() => void refreshStation(), 4_000);
+  window.setInterval((): void => void refreshStation(), 4_000);
 } else {
   $('#platform-value').textContent = 'LISTO';
   $('#adb-value').textContent = 'LISTA';

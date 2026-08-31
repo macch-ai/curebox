@@ -34,7 +34,11 @@ const hashFile = async (filePath: string): Promise<{ bytes: number; sha256: stri
   const hash = createHash('sha256');
   let bytes = 0;
   const stream = createReadStream(filePath);
-  stream.on('data', (chunk: Buffer) => { bytes += chunk.length; hash.update(chunk); });
+  stream.on('data', (chunk: string | Buffer) => {
+    const buffer = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk);
+    bytes += buffer.length;
+    hash.update(buffer);
+  });
   stream.once('error', reject);
   stream.once('end', () => resolve({ bytes, sha256: hash.digest('hex') }));
 });

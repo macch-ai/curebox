@@ -93,7 +93,7 @@ describe('CureEngine', () => {
   });
 
   it('rejects duplicate adapter identifiers', () => {
-    const adapter = { id: 'profile-duplicate', inspect: async () => null };
+    const adapter = { id: 'profile-duplicate', inspect: async (): Promise<null> => null };
     expect(() => new CureEngine([adapter, adapter])).toThrow('Perfil duplicado');
   });
 });
