@@ -5,7 +5,11 @@
   "description": "Aplicación segura para eliminar vulnerabilidades de TV boxes",
   "main": ".vite/build/main.js",
   "private": true,
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
+    "prepare": "husky",
     "start": "electron-forge start",
     "package": "electron-forge package",
     "make": "electron-forge make",
@@ -19,7 +23,8 @@
     "soak:doctor": "python3 -m tools.curebox_soak doctor --json",
     "lint": "eslint --ext .ts,.tsx .",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage"
   },
   "keywords": [
     "android-tv",
@@ -29,6 +34,9 @@
   ],
   "author": "Macch",
   "license": "Apache-2.0",
+  "lint-staged": {
+    "*.{ts,tsx}": "eslint --fix"
+  },
   "devDependencies": {
     "@electron-forge/cli": "^7.11.2",
     "@electron-forge/maker-deb": "^7.11.2",
@@ -43,9 +51,12 @@
     "@types/node": "^24.0.0",
     "@typescript-eslint/eslint-plugin": "^5.62.0",
     "@typescript-eslint/parser": "^5.62.0",
+    "@vitest/coverage-v8": "^2.1.9",
     "electron": "44.0.0",
     "eslint": "^8.57.1",
     "eslint-plugin-import": "^2.32.0",
+    "husky": "^9.1.7",
+    "lint-staged": "^17.4.1",
     "typescript": "^5.4.5",
     "vite": "^5.4.21",
     "vitest": "^2.1.9"
